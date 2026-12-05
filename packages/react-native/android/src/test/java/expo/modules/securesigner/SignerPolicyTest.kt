@@ -15,7 +15,7 @@ class SignerPolicyTest {
     for (bad in listOf("", "a".repeat(65), "bad/id", "with space", "ключ")) {
       assertEquals(false, SignerPolicy.isValidKeyId(bad))
     }
-    assertEquals("expo-secure-signer.k1", SignerPolicy.alias("k1"))
+    assertEquals("secure-signing.k1", SignerPolicy.alias("k1"))
   }
 
   @Test fun strongBoxRequiredFailsWithoutStrongBox() {

@@ -1,10 +1,15 @@
-# expo-secure-signer
+# secure-signing
 
-Hardware-backed, biometric-gated **transaction signing** for Expo apps.
+Hardware-backed, biometric-gated **transaction signing** for Expo and React Native apps.
+
+| Package | Use |
+|---|---|
+| [`@secure-signing/react-native`](https://github.com/olukayode-oluseyi/secure-signing/tree/main/packages/react-native) | The app side: an Expo module (works in Expo development builds, EAS Build, and bare React Native with `npx install-expo-modules`) |
+| [`@secure-signing/server`](https://github.com/olukayode-oluseyi/secure-signing/tree/main/packages/server) | The server side: verifier, payload format, Android attestation check, approval flow (Node 22.6+) |
 
 - P-256 keys generated inside the **Secure Enclave** (iOS) or **Android Keystore** (TEE, StrongBox when available). The private key never leaves the hardware.
 - **Every** signature requires a fresh biometric match. There is no reuse window and no way to turn authentication off.
-- You sign server-created bytes and get back a DER ECDSA signature. Your server verifies it with the companion `expo-secure-signer-server` package.
+- You sign server-created bytes and get back a DER ECDSA signature. Your server verifies it with the companion `@secure-signing/server` package.
 - **Android key attestation**, so your server can verify that a key really is hardware-backed instead of trusting the client.
 
 Use it for payout approval, step-up authentication, high-risk account changes and device binding.
@@ -21,15 +26,16 @@ Use it for payout approval, step-up authentication, high-risk account changes an
 | Android | API 24+; StrongBox on API 28+ devices that have it; strong-biometric key binding on API 30+ |
 | Expo | SDK 56+ (developed against SDK 58 / RN 0.88), New Architecture |
 
-- [Specification](docs/SPEC.md)
-- [Threat model](docs/THREAT_MODEL.md)
-- [Server verification and key lifecycle](docs/SERVER.md)
-- [Testing tiers](docs/TESTING.md)
+- [Specification](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/SPEC.md)
+- [Threat model](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/THREAT_MODEL.md)
+- [Server verification and key lifecycle](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/SERVER.md)
+- [Testing tiers](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/TESTING.md)
+- [Changelog](https://github.com/olukayode-oluseyi/secure-signing/blob/main/CHANGELOG.md) · [Contributing](https://github.com/olukayode-oluseyi/secure-signing/blob/main/CONTRIBUTING.md)
 
 ## Install
 
 ```sh
-npx expo install expo-secure-signer
+npx expo install @secure-signing/react-native
 ```
 
 `app.json`:
@@ -37,7 +43,7 @@ npx expo install expo-secure-signer
 ```json
 {
   "expo": {
-    "plugins": [["expo-secure-signer", { "faceIDPermission": "Use Face ID to approve payouts." }]]
+    "plugins": [["@secure-signing/react-native", { "faceIDPermission": "Use Face ID to approve payouts." }]]
   }
 }
 ```
@@ -52,7 +58,7 @@ It is idempotent and safe to run repeatedly.
 ## API
 
 ```ts
-import * as Signer from 'expo-secure-signer';
+import * as Signer from '@secure-signing/react-native';
 
 await Signer.isAvailable();      // false in Expo Go, on web, and on devices without secure hardware + biometrics
 await Signer.getCapabilities();  // { platform, secureEnclaveAvailable, strongBoxAvailable, biometricAuthenticationAvailable, biometricAuthenticationEnrolled, deviceSecure }
@@ -98,7 +104,7 @@ try { await Signer.sign(...) } catch (e) {
 }
 ```
 
-Full list: `NOT_AVAILABLE, BIOMETRICS_UNAVAILABLE, BIOMETRICS_NOT_ENROLLED, PASSCODE_NOT_SET, AUTHENTICATION_CANCELLED, AUTHENTICATION_FAILED, AUTHENTICATION_LOCKED_OUT, AUTHENTICATION_IN_PROGRESS, KEY_NOT_FOUND, KEY_ALREADY_EXISTS, KEY_INVALIDATED, SECURE_HARDWARE_UNAVAILABLE, STRONGBOX_UNAVAILABLE, DEVICE_LOCKED, ACTIVITY_UNAVAILABLE, INVALID_ARGUMENT, PAYLOAD_TOO_LARGE, SIGNING_FAILED, UNKNOWN`. See [SPEC §5](docs/SPEC.md#5-error-contract).
+Full list: `NOT_AVAILABLE, BIOMETRICS_UNAVAILABLE, BIOMETRICS_NOT_ENROLLED, PASSCODE_NOT_SET, AUTHENTICATION_CANCELLED, AUTHENTICATION_FAILED, AUTHENTICATION_LOCKED_OUT, AUTHENTICATION_IN_PROGRESS, KEY_NOT_FOUND, KEY_ALREADY_EXISTS, KEY_INVALIDATED, SECURE_HARDWARE_UNAVAILABLE, STRONGBOX_UNAVAILABLE, DEVICE_LOCKED, ACTIVITY_UNAVAILABLE, INVALID_ARGUMENT, PAYLOAD_TOO_LARGE, SIGNING_FAILED, UNKNOWN`. See [SPEC §5](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/SPEC.md#5-error-contract).
 
 Platform notes:
 
@@ -116,7 +122,7 @@ Platform notes:
 ## Payout approval flow
 
 1. The server creates the payout as **pending** and builds the payload with `buildPayoutApprovalPayload` (domain-separated, nonce, 5-minute expiry). It stores the exact bytes.
-2. The app receives the payload text and **parses it** (`expo-secure-signer-server/payload`) to show the amount and destination. Never display separate API fields.
+2. The app receives the payload text and **parses it** (`@secure-signing/server/payload`) to show the amount and destination. Never display separate API fields.
 3. The app calls `sign({ keyId, payload, promptMessage })`.
 4. The server runs `approvePayout`, which checks:
    - session
@@ -130,14 +136,18 @@ Platform notes:
 
    It then stores the payload and signature for audit.
 
-A full runnable flow is in [`example/`](example).
+A full runnable flow is in [`example/`](https://github.com/olukayode-oluseyi/secure-signing/tree/main/example).
 
 ## What a signature does and does not prove
 
 It proves that someone passed a biometric check on the enrolled device and that its secure hardware signed **these bytes**.
 
-It does **not** prove the user saw the right amount. The UI is drawn by your app, and a rooted or jailbroken device can change what is shown. See the [threat model](docs/THREAT_MODEL.md).
+It does **not** prove the user saw the right amount. The UI is drawn by your app, and a rooted or jailbroken device can change what is shown. See the [threat model](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/THREAT_MODEL.md).
+
+## Security
+
+Report vulnerabilities privately: see [SECURITY.md](https://github.com/olukayode-oluseyi/secure-signing/blob/main/SECURITY.md) (GitHub private vulnerability reporting, or `security@deepstacked.dev`).
 
 ## License
 
-MIT (proposed; see [SPEC §11](docs/SPEC.md#11-open-decisions-productsecurity-review)).
+MIT. See [LICENSE](https://github.com/olukayode-oluseyi/secure-signing/blob/main/LICENSE).

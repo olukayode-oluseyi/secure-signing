@@ -95,8 +95,8 @@ function toKeyInfo(n: NativeKeyInfo | null | undefined, expectedKeyId: string): 
 function notAvailable(platform: Platform): SecureSignerError {
   const hint =
     platform === 'web'
-      ? 'expo-secure-signer does not support web'
-      : 'expo-secure-signer native module not found. It does not run in Expo Go; use a development build (npx expo run:ios|run:android or EAS Build)';
+      ? '@secure-signing/react-native does not support web'
+      : '@secure-signing/react-native native module not found. It does not run in Expo Go; use a development build (npx expo run:ios|run:android or EAS Build)';
   return new SecureSignerError('NOT_AVAILABLE', hint);
 }
 

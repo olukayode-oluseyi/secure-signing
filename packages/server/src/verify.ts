@@ -81,7 +81,7 @@ export type VerifyInput = {
 };
 
 /**
- * Verify an expo-secure-signer signature. Returns true only for a strict-DER
+ * Verify an @secure-signing/react-native signature. Returns true only for a strict-DER
  * ECDSA-P256-SHA256 signature over exactly `payload`. Throws VerificationError for
  * malformed inputs so callers can distinguish "bad request" from "wrong signature".
  */

@@ -3,16 +3,16 @@ require 'json'
 package = JSON.parse(File.read(File.join(__dir__, '..', 'package.json')))
 
 Pod::Spec.new do |s|
-  s.name           = 'ExpoSecureSigner'
+  s.name           = 'SecureSigning'
   s.version        = package['version']
   s.summary        = package['description']
   s.description    = package['description']
   s.license        = package['license']
-  s.author         = 'expo-secure-signer contributors'
-  s.homepage       = 'https://github.com/olukayode-oluseyi/expo-secure-signer'
+  s.author         = 'secure-signing contributors'
+  s.homepage       = 'https://github.com/olukayode-oluseyi/secure-signing'
   s.platforms      = { :ios => '16.4' }
   s.swift_version  = '5.9'
-  s.source         = { git: 'https://github.com/olukayode-oluseyi/expo-secure-signer.git' }
+  s.source         = { git: 'https://github.com/olukayode-oluseyi/secure-signing.git' }
   s.static_framework = true
 
   s.dependency 'ExpoModulesCore'

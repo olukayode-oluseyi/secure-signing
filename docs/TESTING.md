@@ -4,11 +4,11 @@ Tests are split by what they can actually prove. Mocks are used only above the s
 
 | Tier | Command | Needs | Proves |
 |---|---|---|---|
-| JS unit | `cd packages/expo-secure-signer && npx jest` | Node | Argument validation, UTF-8/base64 conversion, no JSON serialization, error mapping, result whitelisting, one-prompt-at-a-time, config plugin idempotency |
+| JS unit | `cd packages/react-native && npx jest` | Node | Argument validation, UTF-8/base64 conversion, no JSON serialization, error mapping, result whitelisting, one-prompt-at-a-time, config plugin idempotency |
 | Server | `cd packages/server && npm test` | Node 22.6+ | Strict verifier, fixed vectors, iOS/Android SPKI equivalence, payload format, attestation policy (fake chain), approval flow incl. replay/malleability/concurrency |
 | Swift core | `scripts/test-swift-core.sh` (or the podspec `test_spec`) | macOS + Xcode | SPKI conversion against Security.framework, DER output, LAError/OSStatus mapping, keyId rules |
-| Kotlin unit | `cd example/android && ./gradlew :expo-secure-signer:testDebugUnitTest` | JDK 17+, Android SDK | StrongBox decision table, security-level classification (never over-claims), prompt/canAuthenticate error mapping |
-| Android instrumented | `./gradlew :expo-secure-signer:connectedDebugAndroidTest` | Emulator/device **with screen lock + enrolled fingerprint** | Real Keystore: P-256 + SPKI export, sign-only + per-use auth + invalidation flags, **sign() without biometric is refused**, duplicate/missing key, StrongBox-required failure, software-key rejection, attestation chain/leaf match |
+| Kotlin unit | `cd example/android && ./gradlew :secure-signing-react-native:testDebugUnitTest` | JDK 17+, Android SDK | StrongBox decision table, security-level classification (never over-claims), prompt/canAuthenticate error mapping |
+| Android instrumented | `./gradlew :secure-signing-react-native:connectedDebugAndroidTest` | Emulator/device **with screen lock + enrolled fingerprint** | Real Keystore: P-256 + SPKI export, sign-only + per-use auth + invalidation flags, **sign() without biometric is refused**, duplicate/missing key, StrongBox-required failure, software-key rejection, attestation chain/leaf match |
 | Device E2E | example app, manually or with Maestro | Physical iPhone + Android (StrongBox device recommended) | See checklist below |
 
 ## Device-only checklist (cannot run in CI without real hardware)

@@ -72,7 +72,7 @@ enum class SecurityLevelName(val value: String) {
 object SignerPolicy {
   const val MAX_PAYLOAD_BYTES = 16 * 1024
   const val MAX_CHALLENGE_BYTES = 128
-  const val ALIAS_PREFIX = "expo-secure-signer."
+  const val ALIAS_PREFIX = "secure-signing."
   private val KEY_ID = Regex("^[A-Za-z0-9._-]{1,64}$")
 
   // android.security.keystore.KeyProperties.SECURITY_LEVEL_* (API 31). Duplicated so this file is JVM-testable.

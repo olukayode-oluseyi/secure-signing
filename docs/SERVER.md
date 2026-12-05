@@ -1,11 +1,11 @@
 # Server verification and key lifecycle
 
-`expo-secure-signer-server` (Node 22.6+, no dependencies, Node's built-in `crypto` only).
+`@secure-signing/server` (Node 22.6+, no dependencies, Node's built-in `crypto` only).
 
 ## Verify a signature
 
 ```ts
-import { verifySignature, parsePublicKey } from 'expo-secure-signer-server';
+import { verifySignature, parsePublicKey } from '@secure-signing/server';
 
 parsePublicKey(spkiBase64);      // at enrollment: throws unless canonical EC P-256 SPKI
 verifySignature({ publicKey: spkiBase64, payload: storedBytes, signature }); // true / false; throws VerificationError on malformed input
@@ -43,12 +43,12 @@ Your `ApprovalStore` must implement `consumeNonce` and `markApproved` atomically
 - Short expiry (≤ 5 minutes) and a random nonce of at least 128 bits, both inside the signed bytes.
 - Payout state machine: approval succeeds only from `pending`.
 - **Never** deduplicate on signature bytes. ECDSA is malleable: `(r, n−s)` is also valid. The approval tests cover this.
-- The domain-separation header (`expo-secure-signer/payout-approval/v1`) stops signatures from one flow being accepted by another. Use a different header for each purpose.
+- The domain-separation header (`secure-signing/payout-approval/v1`) stops signatures from one flow being accepted by another. Use a different header for each purpose.
 
 ## Android key attestation
 
 ```ts
-import { verifyAndroidKeyAttestation } from 'expo-secure-signer-server';
+import { verifyAndroidKeyAttestation } from '@secure-signing/server';
 
 await verifyAndroidKeyAttestation({
   certificateChain: info.attestation.certificateChain,

@@ -1,7 +1,7 @@
 {
-  "name": "expo-secure-signer-server",
+  "name": "@secure-signing/server",
   "version": "0.1.0",
-  "description": "Server-side verification for expo-secure-signer: strict ECDSA-P256-SHA256 verification, payload format, Android key attestation checks.",
+  "description": "Server-side verification for @secure-signing/react-native: strict ECDSA-P256-SHA256 verification, payload format, Android key attestation checks.",
   "type": "module",
   "exports": {
     ".": {
@@ -33,11 +33,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/olukayode-oluseyi/expo-secure-signer.git",
+    "url": "git+https://github.com/olukayode-oluseyi/secure-signing.git",
     "directory": "packages/server"
   },
-  "homepage": "https://github.com/olukayode-oluseyi/expo-secure-signer#readme",
+  "homepage": "https://github.com/olukayode-oluseyi/secure-signing#readme",
   "bugs": {
-    "url": "https://github.com/olukayode-oluseyi/expo-secure-signer/issues"
+    "url": "https://github.com/olukayode-oluseyi/secure-signing/issues"
   }
 }
