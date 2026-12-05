@@ -143,6 +143,10 @@ It proves that someone passed a biometric check on the enrolled device and that 
 
 It does **not** prove the user saw the right amount. The UI is drawn by your app, and a rooted or jailbroken device can change what is shown. See the [threat model](docs/THREAT_MODEL.md).
 
+## Security
+
+Report vulnerabilities privately: see [SECURITY.md](SECURITY.md) (GitHub private vulnerability reporting, or `security@deepstacked.dev`).
+
 ## License
 
-MIT (proposed; see [SPEC §11](docs/SPEC.md#11-open-decisions-productsecurity-review)).
+MIT. See [LICENSE](LICENSE).

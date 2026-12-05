@@ -173,11 +173,10 @@ Resolved (2026-12-05):
 - **No passcode fallback, and no setting to enable one.** Any control that weakens the per-signature biometric guarantee is out of scope. The only policies are `biometry-current-set` (default) and `biometry-any`.
 - **StrongBox is not required.** Default stays `strongbox-preferred`; servers that need StrongBox can require it through the attestation policy.
 - **Maintainership:** single maintainer for now. Mitigations: 2FA on GitHub and npm, publishing only from CI with npm provenance, branch protection once public, external review before 1.0.
-- **Vulnerability reports:** GitHub Private Vulnerability Reporting (enabled when the repo goes public), plus a dedicated security email as fallback.
+- **Vulnerability reports:** GitHub Private Vulnerability Reporting (enabled when the repo goes public), plus `security@deepstacked.dev` as fallback (forwarded to the maintainer; general contact `hello@deepstacked.dev`).
 - **License:** MIT.
 
 Still open:
 
 1. iOS App Attest binding (v1.1).
 2. Android Protected Confirmation (trusted UI) — research item only.
-3. Dedicated security email address.

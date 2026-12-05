@@ -5,7 +5,7 @@
 ## How to report
 
 1. **Preferred:** GitHub private vulnerability reporting: the **Security** tab of this repository → **Report a vulnerability**.
-2. **Fallback:** email **SECURITY_EMAIL_TBD**.
+2. **Fallback:** email **security@deepstacked.dev**. Keep the subject line generic and put the details in the body.
 
 Please include the affected versions, platform and OS version, and a proof of concept if you have one.
 
