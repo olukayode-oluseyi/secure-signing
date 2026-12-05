@@ -30,6 +30,7 @@ Use it for payout approval, step-up authentication, high-risk account changes an
 - [Threat model](docs/THREAT_MODEL.md)
 - [Server verification and key lifecycle](docs/SERVER.md)
 - [Testing tiers](docs/TESTING.md)
+- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 ## Install
 

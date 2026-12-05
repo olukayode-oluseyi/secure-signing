@@ -33,6 +33,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Package README and LICENSE match the root
+        run: node scripts/sync-readme.mjs --check
       - name: Fixtures contain no private keys
         run: |
           if grep -rl "PRIVATE KEY" packages/server/test/fixtures; then

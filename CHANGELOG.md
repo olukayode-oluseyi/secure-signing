@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to `@secure-signing/react-native` and `@secure-signing/server`. The two packages are released together with the same version number.
+
+This project follows [Semantic Versioning](https://semver.org/). Before 1.0, a minor version may contain breaking changes; they are always listed here. The cryptographic contract (algorithm, key and signature encodings, payload bytes) changes only in a major version.
+
+## [Unreleased]
+
+## [0.1.0] — not yet published
+
+First release candidate.
+
+### `@secure-signing/react-native`
+
+- P-256 signing keys generated in the Secure Enclave (iOS 16.4+) or Android Keystore (API 24+, StrongBox when available). Private keys are never exported.
+- A fresh biometric match is required for every signature. There is no reuse window, no passcode fallback, and no option to turn authentication off.
+- `authPolicy`: `biometry-current-set` (default; key invalidated when biometrics change) or `biometry-any`.
+- `hardware`: `strongbox-preferred` (default), `strongbox-required` or `secure-hardware`. Every key reports its actual `securityLevel`.
+- Android key attestation chain returned at key creation when an `attestationChallenge` is given.
+- API: `isAvailable`, `getCapabilities`, `createKey`, `getKeyInfo`, `hasKey`, `sign`, `deleteKey`.
+- 19 stable error codes, including `KEY_INVALIDATED`, `PASSCODE_NOT_SET`, `AUTHENTICATION_IN_PROGRESS` and `PAYLOAD_TOO_LARGE`.
+- Config plugin: sets `NSFaceIDUsageDescription` and adds Android `USE_BIOMETRIC`.
+- Returns `NOT_AVAILABLE` in Expo Go and on web.
+
+### `@secure-signing/server`
+
+- Strict ECDSA-P256-SHA256 verifier: canonical base64, P-256 SPKI only, strict DER signatures.
+- Payout-approval payload format (`secure-signing/payout-approval/v1`) with a domain-separation header and a strict parser.
+- `verifyAndroidKeyAttestation`: checks the chain, challenge, enrolled key, hardware level, key purpose, biometric binding and verified boot.
+- `approvePayout`: reference approval flow with exact-bytes match, expiry, single-use nonce and atomic state change.
+
+[Unreleased]: https://github.com/olukayode-oluseyi/secure-signing/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/olukayode-oluseyi/secure-signing/releases/tag/v0.1.0
