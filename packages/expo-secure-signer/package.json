@@ -21,7 +21,6 @@
     "build": "tsc -p tsconfig.build.json && tsc -p plugin/tsconfig.json",
     "clean": "rm -rf build plugin/build",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p plugin/tsconfig.json --noEmit",
-    "lint": "eslint src plugin/src",
     "test": "jest"
   },
   "keywords": [
