@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Secure Signer Example",
+    "slug": "expo-secure-signer-example",
+    "version": "0.1.0",
+    "platforms": ["ios", "android"],
+    "ios": { "bundleIdentifier": "dev.example.securesigner" },
+    "android": { "package": "dev.example.securesigner" },
+    "plugins": [
+      ["expo-secure-signer", { "faceIDPermission": "Use Face ID to approve payouts." }]
+    ]
+  }
+}

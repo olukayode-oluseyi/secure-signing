@@ -1,0 +1,43 @@
+{
+  "name": "expo-secure-signer-server",
+  "version": "0.1.0",
+  "description": "Server-side verification for expo-secure-signer: strict ECDSA-P256-SHA256 verification, payload format, Android key attestation checks.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "default": "./build/index.js"
+    },
+    "./payload": {
+      "types": "./build/payload.d.ts",
+      "default": "./build/payload.js"
+    }
+  },
+  "files": [
+    "build",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test 'test/**/*.test.ts'",
+    "fixtures": "node scripts/make-attestation-fixture.ts && node scripts/make-vectors.ts"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/olukayode-oluseyi/expo-secure-signer.git",
+    "directory": "packages/server"
+  },
+  "homepage": "https://github.com/olukayode-oluseyi/expo-secure-signer#readme",
+  "bugs": {
+    "url": "https://github.com/olukayode-oluseyi/expo-secure-signer/issues"
+  }
+}

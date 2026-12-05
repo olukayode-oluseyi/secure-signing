@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["SecureSignerModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.securesigner.SecureSignerModule"]
+  }
+}
