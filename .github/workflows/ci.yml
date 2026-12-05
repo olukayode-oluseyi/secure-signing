@@ -80,13 +80,13 @@ jobs:
         run: npm ci
       - name: Include test sources in the installed module
         # The published package excludes test folders; copy them in so Gradle can run them.
-        run: cp -R packages/expo-secure-signer/android/src/test packages/expo-secure-signer/android/src/androidTest example/node_modules/expo-secure-signer/android/src/
+        run: cp -R packages/react-native/android/src/test packages/react-native/android/src/androidTest example/node_modules/@secure-signing/react-native/android/src/
       - name: Prebuild
         working-directory: example
         run: npx expo prebuild --platform android --no-install
       - name: Compile module, run unit tests, compile instrumented tests
         working-directory: example/android
-        run: ./gradlew :expo-secure-signer:testDebugUnitTest :expo-secure-signer:compileDebugAndroidTestKotlin --console=plain
+        run: ./gradlew :secure-signing-react-native:testDebugUnitTest :secure-signing-react-native:compileDebugAndroidTestKotlin --console=plain
 
   ios:
     name: iOS (simulator build)

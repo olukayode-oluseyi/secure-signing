@@ -185,7 +185,7 @@ function fail(message: string): never {
 }
 
 /**
- * Verify an Android key attestation chain and enforce the expo-secure-signer key policy:
+ * Verify an Android key attestation chain and enforce the @secure-signing/react-native key policy:
  * hardware-backed EC P-256, sign-only, SHA-256, user authentication with biometrics on
  * every use, bound to the server challenge and to the enrolled public key.
  */

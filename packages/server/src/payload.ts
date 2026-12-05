@@ -1,9 +1,9 @@
 /**
  * Reference payout-approval payload format. Pure (no Node APIs) so apps can
- * import `expo-secure-signer-server/payload` to DISPLAY fields parsed from the
+ * import `@secure-signing/server/payload` to DISPLAY fields parsed from the
  * exact bytes they are about to sign.
  *
- *   expo-secure-signer/payout-approval/v1\n
+ *   secure-signing/payout-approval/v1\n
  *   payout_id:<id>\n
  *   amount_minor:<non-negative integer>\n
  *   currency:<ISO 4217>\n
@@ -15,7 +15,7 @@
  * The first line is a domain-separation header so a signature for this purpose
  * can never be accepted by a different protocol.
  */
-export const PAYOUT_APPROVAL_HEADER = 'expo-secure-signer/payout-approval/v1';
+export const PAYOUT_APPROVAL_HEADER = 'secure-signing/payout-approval/v1';
 
 export type PayoutApprovalFields = {
   payoutId: string;

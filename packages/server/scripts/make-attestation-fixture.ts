@@ -79,7 +79,7 @@ const b64der = (pemFile: string) => ossl('x509', '-in', pemFile, '-outform', 'DE
 
 try {
   ossl('ecparam', '-name', 'prime256v1', '-genkey', '-noout', '-out', 'root.key');
-  ossl('req', '-x509', '-new', '-key', 'root.key', '-subj', '/CN=expo-secure-signer TEST ROOT (not Google)', '-days', '7300',
+  ossl('req', '-x509', '-new', '-key', 'root.key', '-subj', '/CN=secure-signing TEST ROOT (not Google)', '-days', '7300',
     '-addext', 'basicConstraints=critical,CA:TRUE', '-addext', 'keyUsage=critical,keyCertSign', '-out', 'root.pem');
   ossl('ecparam', '-name', 'prime256v1', '-genkey', '-noout', '-out', 'int.key');
   ossl('req', '-new', '-key', 'int.key', '-subj', '/CN=TEST Intermediate', '-out', 'int.csr');

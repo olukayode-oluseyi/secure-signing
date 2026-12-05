@@ -6,7 +6,7 @@ import {
   withInfoPlist,
 } from '@expo/config-plugins';
 
-const PACKAGE_NAME = 'expo-secure-signer';
+const PACKAGE_NAME = '@secure-signing/react-native';
 const PACKAGE_VERSION = '0.1.0';
 
 export const DEFAULT_FACE_ID_USAGE = 'Allow $(PRODUCT_NAME) to use Face ID to approve sensitive transactions.';

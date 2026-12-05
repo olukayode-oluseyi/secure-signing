@@ -1,6 +1,6 @@
-# expo-secure-signer — Specification v2
+# secure-signing — Specification v2
 
-Status: **Draft for review** · Working name: `expo-secure-signer` (+ `expo-secure-signer-server`) · Target: Expo SDK 56+ (developed against SDK 58 / React Native 0.88)
+Status: **Draft for review** · Packages: `@secure-signing/react-native` + `@secure-signing/server` · Target: Expo SDK 56+ (developed against SDK 58 / React Native 0.88)
 
 ## 1. Purpose
 
@@ -27,8 +27,8 @@ Encryption, key agreement, passkeys/WebAuthn, JWT signing, HMAC, generic crypto 
 | iOS invalidation detection unspecified | Store a hash of `LAContext.evaluatedPolicyDomainState` at creation; mismatch ⇒ `KEY_INVALIDATED` before prompting | iOS reports invalidated keys inconsistently; this makes the error deterministic. |
 | Errors | Added `PASSCODE_NOT_SET`, `DEVICE_LOCKED`, `AUTHENTICATION_IN_PROGRESS`, `PAYLOAD_TOO_LARGE`, `ACTIVITY_UNAVAILABLE` | Distinct, actionable states. |
 | Fixed signature test vectors | Device-captured `(publicKey, payload, signature)` triples + negative vectors | ECDSA is randomized; no private keys need to be committed. |
-| Free-form payload | Reference payload format with **domain separation** (`expo-secure-signer/payout-approval/v1`) shipped in the server package; app displays fields **parsed from the signed bytes** | Prevents cross-protocol signature reuse and "display differs from signed" bugs. |
-| — | `expo-secure-signer-server`: strict verifier, payload format, Android attestation verifier, reference approval flow | Most real-world failures are on the verifier side. |
+| Free-form payload | Reference payload format with **domain separation** (`secure-signing/payout-approval/v1`) shipped in the server package; app displays fields **parsed from the signed bytes** | Prevents cross-protocol signature reuse and "display differs from signed" bugs. |
+| — | `@secure-signing/server`: strict verifier, payload format, Android attestation verifier, reference approval flow | Most real-world failures are on the verifier side. |
 
 ## 3. Cryptographic contract (stable, semver-major to change)
 
@@ -114,7 +114,7 @@ All failures reject with `SecureSignerError { code, message, platformCode? }`. `
 ## 6. iOS design
 
 - iOS 15.1+ (Expo SDK minimum). Secure Enclave detection: `CryptoKit.SecureEnclave.isAvailable`.
-- Key: `SecKeyCreateRandomKey` with `kSecAttrKeyTypeECSECPrimeRandom`, 256 bits, `kSecAttrTokenIDSecureEnclave`, permanent, tag `<bundleId>.expo-secure-signer.<keyId>`.
+- Key: `SecKeyCreateRandomKey` with `kSecAttrKeyTypeECSECPrimeRandom`, 256 bits, `kSecAttrTokenIDSecureEnclave`, permanent, tag `<bundleId>.secure-signing.<keyId>`.
 - Access control: `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` + `[.privateKeyUsage, .biometryCurrentSet | .biometryAny]`. Never synced to iCloud, never in backups; destroyed if passcode is removed.
 - Software fallback (`allowNonHardwareKey: true` only, e.g. Simulator): same access control minus `.privateKeyUsage`, reported as `securityLevel: "software"`, `hardwareBacked: false`.
 - Signing: fresh `LAContext` (`touchIDAuthenticationAllowableReuseDuration = 0`, empty fallback title) → `evaluateAccessControl(.useKeySign)` → `SecKeyCreateSignature(.ecdsaSignatureMessageX962SHA256)` with that context → `invalidate()`.
@@ -140,7 +140,7 @@ All failures reject with `SecureSignerError { code, message, platformCode? }`. `
 ## 8. Payload format (reference, server package)
 
 ```
-expo-secure-signer/payout-approval/v1
+secure-signing/payout-approval/v1
 payout_id:po_123
 amount_minor:125000
 currency:NGN
@@ -165,11 +165,19 @@ UTF-8, `\n` line endings, fixed key order, no trailing newline, values may not c
 | Android instrumented | Emulator in CI, device for StrongBox | key generation params, SPKI export, auth enforcement (sign without auth must fail), invalidation, attestation chain |
 | Device E2E (Maestro) | Physical devices / simulator with simulated biometrics | prompt success/cancel/fail/lockout, enrollment change, capture of compatibility vectors |
 
-## 11. Open decisions (product/security review)
+## 11. Decisions
 
-1. Passcode fallback (`biometry-or-passcode` policy)? Weakens "biometric" guarantee; improves accessibility. Not in v1.
-2. Default `hardware`: `strongbox-preferred` (broad support) vs `strongbox-required` (fewer devices).
-3. Accept TEE-only Android devices for payouts, or require StrongBox above an amount threshold?
-4. iOS App Attest binding in v1.1 — needs App Attest entitlement and server work.
-5. Android Protected Confirmation (trusted UI) — limited device support; research item only.
-6. Final package names, npm scope, license (MIT proposed), security contact.
+Resolved (2026-12-05):
+
+- **Names:** `@secure-signing/react-native` and `@secure-signing/server` under the `@secure-signing` npm scope. Storage and protocol identifiers use `secure-signing` (payload header `secure-signing/payout-approval/v1`, Keystore alias / Keychain tag prefix `secure-signing.`).
+- **No passcode fallback, and no setting to enable one.** Any control that weakens the per-signature biometric guarantee is out of scope. The only policies are `biometry-current-set` (default) and `biometry-any`.
+- **StrongBox is not required.** Default stays `strongbox-preferred`; servers that need StrongBox can require it through the attestation policy.
+- **Maintainership:** single maintainer for now. Mitigations: 2FA on GitHub and npm, publishing only from CI with npm provenance, branch protection once public, external review before 1.0.
+- **Vulnerability reports:** GitHub Private Vulnerability Reporting (enabled when the repo goes public), plus a dedicated security email as fallback.
+- **License:** MIT.
+
+Still open:
+
+1. iOS App Attest binding (v1.1).
+2. Android Protected Confirmation (trusted UI) — research item only.
+3. Dedicated security email address.

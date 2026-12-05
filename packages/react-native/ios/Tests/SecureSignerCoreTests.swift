@@ -2,7 +2,7 @@ import LocalAuthentication
 import Security
 import XCTest
 
-@testable import ExpoSecureSigner
+@testable import SecureSigning
 
 /// Pure-logic tests. Hardware tests (Secure Enclave generation, biometric prompt)
 /// live in the example app's device E2E suite; see docs/TESTING.md.
@@ -34,7 +34,7 @@ final class SecureSignerCoreTests: XCTestCase {
     let spki = try SecureSignerCore.spki(fromX963: raw)
     XCTAssertEqual(spki.first, 0x30)
 
-    let msg = Data("expo-secure-signer/test\n".utf8)
+    let msg = Data("secure-signing/test\n".utf8)
     let sig = try XCTUnwrap(SecKeyCreateSignature(priv, .ecdsaSignatureMessageX962SHA256, msg as CFData, &error) as Data?)
     XCTAssertEqual(sig.first, 0x30, "signature must be DER SEQUENCE")
     XCTAssertTrue(SecKeyVerifySignature(pub, .ecdsaSignatureMessageX962SHA256, msg as CFData, sig as CFData, &error))

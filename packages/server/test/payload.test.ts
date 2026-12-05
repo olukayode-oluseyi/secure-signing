@@ -16,7 +16,7 @@ describe('payout approval payload', () => {
   it('builds the documented canonical text', () => {
     assert.equal(
       buildPayoutApprovalPayload(fields),
-      'expo-secure-signer/payout-approval/v1\npayout_id:po_123\namount_minor:12500000\ncurrency:NGN\ndestination:acct_9f2c\nnonce:n_abc\nexpires_at:2030-01-01T00:00:00Z',
+      'secure-signing/payout-approval/v1\npayout_id:po_123\namount_minor:12500000\ncurrency:NGN\ndestination:acct_9f2c\nnonce:n_abc\nexpires_at:2030-01-01T00:00:00Z',
     );
   });
 

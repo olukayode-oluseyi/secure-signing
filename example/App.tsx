@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import * as Signer from 'expo-secure-signer';
-import { parsePayoutApprovalPayload, type ParsedPayoutApproval } from 'expo-secure-signer-server/payload';
+import * as Signer from '@secure-signing/react-native';
+import { parsePayoutApprovalPayload, type ParsedPayoutApproval } from '@secure-signing/server/payload';
 import { useState } from 'react';
 import { Button, Platform, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -89,7 +89,7 @@ export default function App() {
   const exportVector = guard(async () => {
     const info = await Signer.getKeyInfo(KEY_ID);
     if (!info) return say('no key');
-    const payload = 'expo-secure-signer/compat-vector\nhello';
+    const payload = 'secure-signing/compat-vector\nhello';
     const { signature } = await Signer.sign({ keyId: KEY_ID, payload, promptMessage: 'Sign a test vector' });
     // Paste into packages/server/test/fixtures/device-vectors.json (public data only).
     console.log(JSON.stringify({ name: 'compat-hello', platform: `${Platform.OS}-${info.securityLevel}`, publicKey: info.publicKey, payload: utf8ToBase64(payload), signature, expect: 'valid' }));
@@ -104,7 +104,7 @@ export default function App() {
   return (
     <SafeAreaView style={styles.root}>
       <StatusBar style="auto" />
-      <Text style={styles.title}>expo-secure-signer</Text>
+      <Text style={styles.title}>@secure-signing/react-native</Text>
       <View style={styles.buttons}>
         <Button title="Capabilities" onPress={capabilities} />
         <Button title="Enroll device" onPress={enroll} />

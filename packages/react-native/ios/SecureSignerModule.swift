@@ -30,7 +30,7 @@ private struct KeyMetadata: Codable {
 public final class SecureSignerModule: Module {
   private let signLock = NSLock()
   private var signInFlight = false
-  private static let metadataService = "expo-secure-signer.metadata"
+  private static let metadataService = "secure-signing.metadata"
 
   public func definition() -> ModuleDefinition {
     Name("SecureSigner")

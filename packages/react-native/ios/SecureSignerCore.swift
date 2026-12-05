@@ -81,7 +81,7 @@ enum SecureSignerCore {
   }
 
   static func tagString(bundleId: String, keyId: String) -> String {
-    "\(bundleId).expo-secure-signer.\(keyId)"
+    "\(bundleId).secure-signing.\(keyId)"
   }
 
   /// Hash of the biometric enrollment state. Not secret; used to detect enrollment changes deterministically.

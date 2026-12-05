@@ -4,21 +4,21 @@
 # The Secure Enclave / biometric paths are covered by device tests (docs/TESTING.md).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-IOS="$ROOT/packages/expo-secure-signer/ios"
+IOS="$ROOT/packages/react-native/ios"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-mkdir -p "$WORK/Sources/ExpoSecureSigner" "$WORK/Tests/CoreTests"
-cp "$IOS/SecureSignerCore.swift" "$WORK/Sources/ExpoSecureSigner/"
+mkdir -p "$WORK/Sources/SecureSigning" "$WORK/Tests/CoreTests"
+cp "$IOS/SecureSignerCore.swift" "$WORK/Sources/SecureSigning/"
 cp "$IOS"/Tests/*.swift "$WORK/Tests/CoreTests/"
 cat > "$WORK/Package.swift" <<'SWIFT'
 // swift-tools-version:5.9
 import PackageDescription
 let package = Package(
-  name: "ExpoSecureSigner",
+  name: "SecureSigning",
   platforms: [.macOS(.v13)],
   targets: [
-    .target(name: "ExpoSecureSigner"),
-    .testTarget(name: "CoreTests", dependencies: ["ExpoSecureSigner"]),
+    .target(name: "SecureSigning"),
+    .testTarget(name: "CoreTests", dependencies: ["SecureSigning"]),
   ]
 )
 SWIFT

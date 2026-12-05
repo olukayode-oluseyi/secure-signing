@@ -1,5 +1,5 @@
 {
-  "name": "expo-secure-signer",
+  "name": "@secure-signing/react-native",
   "version": "0.1.0",
   "description": "Hardware-backed, biometric-gated ECDSA P-256 transaction signing for Expo (Secure Enclave / Android Keystore + StrongBox).",
   "main": "build/index.js",
@@ -51,11 +51,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/olukayode-oluseyi/expo-secure-signer.git",
-    "directory": "packages/expo-secure-signer"
+    "url": "git+https://github.com/olukayode-oluseyi/secure-signing.git",
+    "directory": "packages/react-native"
   },
-  "homepage": "https://github.com/olukayode-oluseyi/expo-secure-signer#readme",
+  "homepage": "https://github.com/olukayode-oluseyi/secure-signing#readme",
   "bugs": {
-    "url": "https://github.com/olukayode-oluseyi/expo-secure-signer/issues"
+    "url": "https://github.com/olukayode-oluseyi/secure-signing/issues"
   }
 }
