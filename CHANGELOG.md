@@ -6,6 +6,8 @@ This project follows [Semantic Versioning](https://semver.org/). Before 1.0, a m
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-06
+
 The packages are no longer tied to payments. The reference payload and approval flow now describe any action a user confirms (a sign-in from a new device, an email change, deleting data, and so on).
 
 ### Breaking: `@secure-signing/server`
@@ -48,6 +50,7 @@ First release.
 - `verifyAndroidKeyAttestation`: checks the chain, challenge, enrolled key, hardware level, key purpose, biometric binding and verified boot.
 - `approvePayout`: reference approval flow with exact-bytes match, expiry, single-use nonce and atomic state change.
 
-[Unreleased]: https://github.com/olukayode-oluseyi/secure-signing/compare/v0.1.1-rc.0...HEAD
+[Unreleased]: https://github.com/olukayode-oluseyi/secure-signing/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/olukayode-oluseyi/secure-signing/releases/tag/v0.2.0
 [0.1.1-rc.0]: https://github.com/olukayode-oluseyi/secure-signing/releases/tag/v0.1.1-rc.0
 [0.1.0]: https://github.com/olukayode-oluseyi/secure-signing/releases/tag/v0.1.0
