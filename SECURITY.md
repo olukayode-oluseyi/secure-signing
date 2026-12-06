@@ -23,4 +23,4 @@ Only the latest minor release receives security fixes until 1.0.
 
 ## Release integrity
 
-Releases are published only from GitHub Actions with npm provenance. No release is published from a personal machine. Maintainer accounts use 2FA on GitHub and npm.
+Releases are built and staged only by GitHub Actions, through npm trusted publishing with provenance; no npm token exists. Each version goes public only after a maintainer approves it on npm with 2FA, so publishing needs both the GitHub and the npm account. Maintainer accounts use 2FA on both.
