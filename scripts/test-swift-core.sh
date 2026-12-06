@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the pure-logic iOS tests (ios/Tests) on macOS without an app or simulator,
 # by wrapping SecureSignerCore.swift in a throwaway SwiftPM package.
-# The Secure Enclave / biometric paths are covered by device tests (docs/TESTING.md).
+# Key-generation attributes are checked against a real Secure Enclave when the Mac has one;
+# biometric prompts and signing are covered by device tests (docs/TESTING.md).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 IOS="$ROOT/packages/react-native/ios"

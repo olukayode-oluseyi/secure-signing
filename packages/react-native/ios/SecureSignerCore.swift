@@ -80,6 +80,37 @@ enum SecureSignerCore {
     }
   }
 
+  /// Attributes for SecKeyCreateRandomKey. Kept here (not in the module) so the
+  /// exact dictionary can be exercised against a real Secure Enclave in tests.
+  ///
+  /// Secure Enclave keys reject `kSecAttrCanDerive: false` with errSecParam
+  /// ("sepkey: drve requires '1' value when present"), so it is only set for
+  /// software keys. This does not widen what the key can do: the access control
+  /// (`.privateKeyUsage` + biometry) gates every private-key operation, and the
+  /// module exposes signing only.
+  static func keyGenerationAttributes(
+    tag: Data, access: SecAccessControl, secureEnclave: Bool, permanent: Bool = true
+  ) -> [String: Any] {
+    var privateAttrs: [String: Any] = [
+      kSecAttrIsPermanent as String: permanent,
+      kSecAttrApplicationTag as String: tag,
+      kSecAttrAccessControl as String: access,
+      kSecAttrCanSign as String: true,
+      kSecAttrCanDecrypt as String: false,
+    ]
+    var attributes: [String: Any] = [
+      kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+      kSecAttrKeySizeInBits as String: 256,
+    ]
+    if secureEnclave {
+      attributes[kSecAttrTokenID as String] = kSecAttrTokenIDSecureEnclave
+    } else {
+      privateAttrs[kSecAttrCanDerive as String] = false
+    }
+    attributes[kSecPrivateKeyAttrs as String] = privateAttrs
+    return attributes
+  }
+
   static func tagString(bundleId: String, keyId: String) -> String {
     "\(bundleId).secure-signing.\(keyId)"
   }

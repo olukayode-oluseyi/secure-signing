@@ -1,1 +1,23 @@
-{ "_comment": "Signatures captured from real devices via the example app (Settings > Export vector). Append entries; never commit private keys.", "vectors": [] }
+{
+  "_comment": "Signatures captured from real devices via the example app (Settings > Export vector). Append entries; never commit private keys.",
+  "vectors": [
+    {
+      "name": "compat-hello",
+      "platform": "ios-secure-enclave",
+      "device": "iPhone 13 mini",
+      "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAHXTlID89wWyQ/x4ag7+AyOJABhyu9YR4Hmm5KPN3M/pKoz+abMqw5PTXRnfh043A1BJGWP7BsjXEDofQuMTEg==",
+      "payload": "c2VjdXJlLXNpZ25pbmcvY29tcGF0LXZlY3RvcgpoZWxsbw==",
+      "signature": "MEYCIQDVWqoK7rOu7L8s1PTqOn7gOWaihk6nLKKuLTJpgGxOZAIhAJr4DOm3zyy/ajYhZxBZ58fPyiTANbG5o3QuE2SNgbdi",
+      "expect": "valid"
+    },
+    {
+      "name": "compat-hello-tampered-payload",
+      "platform": "ios-secure-enclave",
+      "device": "iPhone 13 mini",
+      "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEAHXTlID89wWyQ/x4ag7+AyOJABhyu9YR4Hmm5KPN3M/pKoz+abMqw5PTXRnfh043A1BJGWP7BsjXEDofQuMTEg==",
+      "payload": "c2VjdXJlLXNpZ25pbmcvY29tcGF0LXZlY3RvcgpoZWxsTw==",
+      "signature": "MEYCIQDVWqoK7rOu7L8s1PTqOn7gOWaihk6nLKKuLTJpgGxOZAIhAJr4DOm3zyy/ajYhZxBZ58fPyiTANbG5o3QuE2SNgbdi",
+      "expect": "invalid"
+    }
+  ]
+}

@@ -171,6 +171,7 @@ Resolved (2026-12-05):
 
 - **Names:** `@secure-signing/react-native` and `@secure-signing/server` under the `@secure-signing` npm scope. Storage and protocol identifiers use `secure-signing` (payload header `secure-signing/payout-approval/v1`, Keystore alias / Keychain tag prefix `secure-signing.`).
 - **No passcode fallback, and no setting to enable one.** Any control that weakens the per-signature biometric guarantee is out of scope. The only policies are `biometry-current-set` (default) and `biometry-any`.
+- **Biometrics are always required to sign** (reconfirmed 2026-12-06). No option for keys that sign without biometrics; apps that need a silent device-identity key should use a different tool (e.g. App Attest).
 - **StrongBox is not required.** Default stays `strongbox-preferred`; servers that need StrongBox can require it through the attestation policy.
 - **Maintainership:** single maintainer for now. Mitigations: 2FA on GitHub and npm, publishing only from CI with npm provenance, branch protection once public, external review before 1.0.
 - **Vulnerability reports:** GitHub Private Vulnerability Reporting (enabled when the repo goes public), plus `security@deepstacked.dev` as fallback (forwarded to the maintainer; general contact `hello@deepstacked.dev`).

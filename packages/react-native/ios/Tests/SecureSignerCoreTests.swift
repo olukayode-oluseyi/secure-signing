@@ -1,3 +1,4 @@
+import CryptoKit
 import LocalAuthentication
 import Security
 import XCTest
@@ -83,5 +84,47 @@ final class SecureSignerCoreTests: XCTestCase {
     let a = SecureSignerCore.domainStateHash(Data([1, 2, 3]))
     XCTAssertEqual(a?.count, 64)
     XCTAssertNotEqual(a, SecureSignerCore.domainStateHash(Data([1, 2, 4])))
+  }
+
+  // MARK: key generation attributes
+
+  private func accessControl(_ flags: SecAccessControlCreateFlags) throws -> SecAccessControl {
+    var error: Unmanaged<CFError>?
+    guard let access = SecAccessControlCreateWithFlags(
+      nil, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, flags, &error)
+    else { throw error!.takeRetainedValue() as Error }
+    return access
+  }
+
+  func testSoftwareKeyAttributesForbidDeriveAndDecrypt() throws {
+    let attrs = SecureSignerCore.keyGenerationAttributes(
+      tag: Data("test.software".utf8), access: try accessControl([]), secureEnclave: false, permanent: false)
+    let priv = try XCTUnwrap(attrs[kSecPrivateKeyAttrs as String] as? [String: Any])
+    XCTAssertNil(attrs[kSecAttrTokenID as String])
+    XCTAssertEqual(priv[kSecAttrCanDerive as String] as? Bool, false)
+    XCTAssertEqual(priv[kSecAttrCanDecrypt as String] as? Bool, false)
+    XCTAssertEqual(priv[kSecAttrCanSign as String] as? Bool, true)
+    var error: Unmanaged<CFError>?
+    XCTAssertNotNil(SecKeyCreateRandomKey(attrs as CFDictionary, &error), "\(String(describing: error?.takeRetainedValue()))")
+  }
+
+  /// Regression: the Secure Enclave rejects kSecAttrCanDerive=false with errSecParam (-50).
+  /// Runs on Macs with a Secure Enclave (Apple silicon / T2); skipped elsewhere, e.g. CI VMs.
+  func testSecureEnclaveAcceptsGenerationAttributes() throws {
+    try XCTSkipUnless(SecureEnclave.isAvailable, "no Secure Enclave on this machine")
+    let attrs = SecureSignerCore.keyGenerationAttributes(
+      tag: Data("test.secure-enclave".utf8),
+      access: try accessControl([.privateKeyUsage, .biometryCurrentSet]),
+      secureEnclave: true,
+      permanent: false)
+    let priv = try XCTUnwrap(attrs[kSecPrivateKeyAttrs as String] as? [String: Any])
+    XCTAssertNil(priv[kSecAttrCanDerive as String])
+    var error: Unmanaged<CFError>?
+    guard let key = SecKeyCreateRandomKey(attrs as CFDictionary, &error) else {
+      return XCTFail("Secure Enclave key generation failed: \(error!.takeRetainedValue())")
+    }
+    let publicKey = try XCTUnwrap(SecKeyCopyPublicKey(key))
+    let raw = try XCTUnwrap(SecKeyCopyExternalRepresentation(publicKey, nil) as Data?)
+    XCTAssertEqual(try SecureSignerCore.spki(fromX963: raw).count, 91)
   }
 }

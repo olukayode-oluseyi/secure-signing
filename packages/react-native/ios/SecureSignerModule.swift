@@ -250,21 +250,8 @@ public final class SecureSignerModule: Module {
       throw SecureSignerCore.mapCFError(acError?.takeRetainedValue(), during: .create)
     }
 
-    var attributes: [String: Any] = [
-      kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
-      kSecAttrKeySizeInBits as String: 256,
-      kSecPrivateKeyAttrs as String: [
-        kSecAttrIsPermanent as String: true,
-        kSecAttrApplicationTag as String: tag(args.keyId),
-        kSecAttrAccessControl as String: access,
-        kSecAttrCanSign as String: true,
-        kSecAttrCanDecrypt as String: false,
-        kSecAttrCanDerive as String: false,
-      ] as [String: Any],
-    ]
-    if useSecureEnclave {
-      attributes[kSecAttrTokenID as String] = kSecAttrTokenIDSecureEnclave
-    }
+    let attributes = SecureSignerCore.keyGenerationAttributes(
+      tag: tag(args.keyId), access: access, secureEnclave: useSecureEnclave)
 
     var genError: Unmanaged<CFError>?
     // Fail closed: if Secure Enclave generation fails we do NOT retry in software.
@@ -341,7 +328,7 @@ public final class SecureSignerModule: Module {
         self.signLock.unlock()
       }
       switch result {
-      case .success(let sig): promise.resolve(sig)
+      case .success(let sig): promise.resolve(["signature": sig])
       case .failure(let e): fail(e)
       }
     }
