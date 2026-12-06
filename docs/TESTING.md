@@ -50,9 +50,22 @@ Bugs found on device and fixed:
 1. Secure Enclave rejects `kSecAttrCanDerive: false` with `OSStatus -50` ("sepkey: drve requires '1' value when present"). Key attributes now live in `SecureSignerCore.keyGenerationAttributes`, tested against a real Secure Enclave on Apple-silicon Macs.
 2. Native `sign` resolved a bare string instead of `{ signature }` on iOS and Android. The JS layer rejected it (fail closed).
 
-### Android
+### Android emulator (Pixel 9 Pro AVD, API 37, emulated fingerprint), 2026-12-06, example app debug build
 
-Not yet tested on a device or emulator.
+The emulator has no secure hardware, so keys are `software` (allowed only because the example sets `allowNonHardwareKey` in debug builds). This checks the Kotlin code, BiometricPrompt and error mapping, not StrongBox or TEE behaviour.
+
+| Check | Result |
+|---|---|
+| Capabilities | ✅ `biometricAuthenticationEnrolled: true`, `deviceSecure: true`, no StrongBox |
+| Enroll | ✅ `software`, `hardwareBacked=false`, attestation chain sent, accepted by the server |
+| Approve with fingerprint | ✅ prompt shows the parsed `summary`; server verified the approval |
+| Unrecognised finger | ✅ prompt stays open for a retry |
+| Cancel prompt | ✅ `AUTHENTICATION_CANCELLED` (`BiometricPrompt.13`) |
+| Second fingerprint added (`biometry-current-set`) | ✅ `KEY_INVALIDATED` (`KeyPermanentlyInvalidatedException`) before any prompt; delete, re-enroll and approve work |
+| Device vector | ✅ `android-software: compat-hello` in `device-vectors.json` |
+| Real device (TEE / StrongBox, attestation against Google roots) | pending |
+
+To repeat it: set a PIN (`adb shell locksettings set-pin 1111`), enroll a fingerprint in Settings while sending `adb emu finger touch 1`, then use `adb emu finger touch <id>` whenever the prompt is up. Forward ports with `adb reverse tcp:8081 tcp:8081` and `adb reverse tcp:8787 tcp:8787`, and start Metro with `EXPO_PUBLIC_SERVER_URL=http://localhost:8787`. Several unrecognised touches in a row lock biometrics and need the PIN.
 
 ### Rebuilding the example after native changes
 

@@ -16,6 +16,7 @@ The packages are no longer tied to payments. The reference payload and approval 
 
 ### `@secure-signing/react-native`
 
+- Android tested end to end on an emulator (see `docs/TESTING.md`). Not yet on a real device.
 - Default Face ID usage text is now "Allow $(PRODUCT_NAME) to use Face ID to confirm sensitive actions."
 
 ## [0.1.1-rc.0] — 2026-12-06

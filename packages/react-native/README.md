@@ -14,7 +14,7 @@ Hardware-backed, biometric-gated **signing** of user approvals for Expo and Reac
 
 Use it whenever a user must confirm an action on a trusted device: approving a sign-in from a new device, changing an email or password, deleting data, confirming an admin or production action, or binding an account to a device.
 
-> ⚠️ **Android status (0.1.0):** the Android code compiles and passes unit tests in CI, but has **not yet been run on a real device or emulator**. iOS is verified on an iPhone (see [device results](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/TESTING.md#device-results)). Test on your own Android devices before relying on it, and please [report](https://github.com/olukayode-oluseyi/secure-signing/issues) what you find.
+> ⚠️ **Android status:** the Android code passes unit tests in CI and the full flow on an Android emulator (fingerprint approval, cancel, key invalidation; see [device results](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/TESTING.md#device-results)), but has **not yet been run on a real device**, so TEE/StrongBox keys and attestation against Google's roots are untested. Test on your own Android devices before relying on it, and please [report](https://github.com/olukayode-oluseyi/secure-signing/issues) what you find.
 
 > ⚠️ **Does not run in Expo Go.** Use a [development build](https://docs.expo.dev/develop/development-builds/introduction/) (`npx expo run:ios` / `run:android`) or EAS Build.
 
