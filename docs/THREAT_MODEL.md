@@ -6,7 +6,7 @@ A valid signature proves that **someone passed a biometric check on the enrolled
 
 It does **not** prove:
 
-- that the user saw or understood the transaction details. The prompt and the transaction details are drawn by the app, not by trusted hardware UI.
+- that the user saw or understood what they approved. The prompt and the request details are drawn by the app, not by trusted hardware UI.
 - that the app was unmodified. On a rooted or jailbroken device, or one running an instrumented app, an attacker can change what is displayed and still ask the secure hardware to sign. The biometric gate still applies, so a live user must authenticate, but they can be tricked about what they are approving.
 - that the key is hardware-backed, unless the server verified attestation (Android) or accepts the client's claim as a risk.
 
@@ -25,12 +25,12 @@ It does **not** prove:
 |---|---|---|
 | Stolen session token / API credential | Call approval endpoint | No private key ⇒ cannot sign |
 | Network MITM (no TLS break) | — | TLS; signature covers server-created bytes |
-| Malicious server-side insider altering payout after approval | Change amount/destination | Server compares stored bytes; audit log keeps signed bytes |
-| Replay of an old signature | Resubmit | Single-use nonce, expiry, payout state machine. Never key replay on signature bytes (ECDSA malleability) |
+| Malicious server-side insider altering a request after approval | Change what was approved | Server compares stored bytes; audit log keeps signed bytes |
+| Replay of an old signature | Resubmit | Single-use nonce, expiry, request state machine. Never key replay on signature bytes (ECDSA malleability) |
 | Cross-protocol reuse (signature from another flow) | Submit elsewhere | Domain-separation header in payload format |
 | Thief with unlocked phone | Open app | Biometric required for every signature |
 | Thief who adds own fingerprint (knows passcode) | Enroll new biometric | `biometry-current-set` invalidates key ⇒ `KEY_INVALIDATED`; re-enrollment requires server step-up |
-| Rooted/jailbroken device with malware | Alter UI, trigger signing when user authenticates for something else | Out of scope for full mitigation. Short nonce expiry, server-side risk signals, per-transaction prompts, attestation, limits |
+| Rooted/jailbroken device with malware | Alter UI, trigger signing when user authenticates for something else | Out of scope for full mitigation. Short nonce expiry, server-side risk signals, a prompt for every approval, attestation, limits |
 | Software emulator posing as device | Generate software key | Android attestation verification; refuse `securityLevel: software` server-side |
 | Malicious JS dependency in the app | Call `sign` with arbitrary bytes | Still needs user biometric; server only accepts bytes it created |
 

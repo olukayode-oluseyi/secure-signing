@@ -15,7 +15,7 @@ const setup = () => {
   const native = new FakeNative();
   return { native, signer: createSecureSigner(native, 'android') };
 };
-const prompt = 'Approve payout';
+const prompt = 'Confirm it is you';
 const last = <T>(a: T[]): T => a[a.length - 1]!;
 
 describe('availability (Expo Go / web)', () => {
@@ -90,7 +90,7 @@ describe('payload conversion', () => {
   });
   it('never JSON-serializes objects', async () => {
     const { signer } = setup();
-    for (const payload of [{ amount: 1 }, ['a'], 42, null, undefined, new ArrayBuffer(2)]) {
+    for (const payload of [{ text: 'hi' }, ['a'], 42, null, undefined, new ArrayBuffer(2)]) {
       await expectCode(signer.sign({ keyId: 'k', payload: payload as never, promptMessage: prompt }), 'INVALID_ARGUMENT');
     }
   });

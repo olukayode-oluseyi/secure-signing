@@ -8,8 +8,8 @@ describe('config plugin', () => {
   });
 
   it('uses an explicit string over an existing value', () => {
-    const out = applyFaceIdUsage({ NSFaceIDUsageDescription: 'old' }, { faceIDPermission: 'Approve payouts' });
-    expect(out.NSFaceIDUsageDescription).toBe('Approve payouts');
+    const out = applyFaceIdUsage({ NSFaceIDUsageDescription: 'old' }, { faceIDPermission: 'Confirm sensitive actions' });
+    expect(out.NSFaceIDUsageDescription).toBe('Confirm sensitive actions');
   });
 
   it('keeps an existing value when none is passed', () => {

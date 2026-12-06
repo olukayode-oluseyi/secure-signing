@@ -11,7 +11,7 @@ import org.junit.Test
 /** JVM tests for the pure security decisions. Keystore behaviour is covered in androidTest. */
 class SignerPolicyTest {
   @Test fun keyIdValidation() {
-    assertTrue(SignerPolicy.isValidKeyId("device-1.payout_key"))
+    assertTrue(SignerPolicy.isValidKeyId("device-1.approval_key"))
     for (bad in listOf("", "a".repeat(65), "bad/id", "with space", "ключ")) {
       assertEquals(false, SignerPolicy.isValidKeyId(bad))
     }

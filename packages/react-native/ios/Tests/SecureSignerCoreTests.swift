@@ -42,7 +42,7 @@ final class SecureSignerCoreTests: XCTestCase {
   }
 
   func testKeyIdValidation() {
-    XCTAssertTrue(SecureSignerCore.isValidKeyId("device-1.payout_key"))
+    XCTAssertTrue(SecureSignerCore.isValidKeyId("device-1.approval_key"))
     XCTAssertFalse(SecureSignerCore.isValidKeyId(""))
     XCTAssertFalse(SecureSignerCore.isValidKeyId(String(repeating: "a", count: 65)))
     XCTAssertFalse(SecureSignerCore.isValidKeyId("bad/id"))

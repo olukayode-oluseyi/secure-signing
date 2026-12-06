@@ -6,6 +6,19 @@ This project follows [Semantic Versioning](https://semver.org/). Before 1.0, a m
 
 ## [Unreleased]
 
+The packages are no longer tied to payments. The reference payload and approval flow now describe any action a user confirms (a sign-in from a new device, an email change, deleting data, and so on).
+
+### Breaking: `@secure-signing/server`
+
+- Payload format `secure-signing/payout-approval/v1` is replaced by `secure-signing/approval/v1` with fields `request_id`, `action`, `summary`, `nonce`, `expires_at`. `summary` is the one line the app shows; it must be NFC text of at most 200 characters with no control, bidi, zero-width or line-separator characters.
+- Renamed: `buildPayoutApprovalPayload` → `buildApprovalPayload`, `parsePayoutApprovalPayload` → `parseApprovalPayload`, `PAYOUT_APPROVAL_HEADER` → `APPROVAL_HEADER`, `PayoutApprovalFields` / `ParsedPayoutApproval` → `ApprovalFields`, `approvePayout` → `approveRequest`, `PendingPayout` → `PendingApproval`.
+- `ApprovalStore.getPayout(payoutId)` → `getPendingApproval(requestId)`. `payoutId` → `requestId` in `ApprovalRequest`, `ApprovalAuditRecord` and `markApproved`. Reason `PAYOUT_NOT_PENDING` → `REQUEST_NOT_PENDING`.
+
+### `@secure-signing/react-native`
+
+- Android tested end to end on an emulator (see `docs/TESTING.md`). Not yet on a real device.
+- Default Face ID usage text is now "Allow $(PRODUCT_NAME) to use Face ID to confirm sensitive actions."
+
 ## [0.1.1-rc.0] — 2026-12-06
 
 Pre-release, published under the `next` dist-tag (`latest` stays 0.1.0). No code changes: it verifies that releases publish through npm trusted publishing with no stored token.

@@ -8,7 +8,7 @@
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 
-import { buildPayoutApprovalPayload } from '../src/payload.ts';
+import { buildApprovalPayload } from '../src/payload.ts';
 
 const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 const spki = publicKey.export({ format: 'der', type: 'spki' }).toString('base64');
@@ -17,14 +17,13 @@ const p384 = generateKeyPairSync('ec', { namedCurve: 'secp384r1' }).publicKey.ex
 
 const payloads: Record<string, Buffer> = {
   ascii: Buffer.from('hello'),
-  utf8: Buffer.from('approve ₦125,000 → Adé 🚀', 'utf8'),
+  utf8: Buffer.from('approve → Adé 🚀', 'utf8'),
   binary: Buffer.from([0x00, 0xff, 0x10, 0x80, 0x7f]),
-  payout: Buffer.from(
-    buildPayoutApprovalPayload({
-      payoutId: 'po_01JFXYZ',
-      amountMinor: 12500000n,
-      currency: 'NGN',
-      destination: 'acct_9f2c',
+  approval: Buffer.from(
+    buildApprovalPayload({
+      requestId: 'req_01JFXYZ',
+      action: 'approve-login',
+      summary: 'Sign in on a new device: Pixel 9 Pro, Lagos',
       nonce: 'n_4b1f0e8d2c',
       expiresAt: '2030-01-01T00:00:00Z',
     }),
@@ -39,7 +38,7 @@ for (const [name, p] of Object.entries(payloads)) {
   vectors.push({ name: `valid-${name}`, publicKey: spki, payload: p.toString('base64'), signature: der(p).toString('base64'), expect: 'valid' });
 }
 
-const p = payloads.payout!;
+const p = payloads.approval!;
 const sig = der(p);
 const tampered = Buffer.from(p);
 tampered[tampered.length - 1] ^= 1;

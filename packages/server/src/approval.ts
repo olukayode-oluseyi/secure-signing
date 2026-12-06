@@ -3,7 +3,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { decodeBase64Strict, VerificationError, verifySignature } from './verify.ts';
 
 /**
- * Reference payout-approval flow. Storage is abstracted so this can sit on any
+ * Reference approval flow for any action the user confirms with a signature. Storage is abstracted so this can sit on any
  * database; implementations MUST make `consumeNonce` and `markApproved`
  * atomic (e.g. conditional UPDATE ... WHERE status = 'pending').
  */
@@ -15,8 +15,8 @@ export type DeviceKey = {
   status: 'active' | 'revoked';
 };
 
-export type PendingPayout = {
-  payoutId: string;
+export type PendingApproval = {
+  requestId: string;
   userId: string;
   status: 'pending' | 'approved' | 'rejected' | 'expired';
   /** Exact bytes the server issued for approval. */
@@ -28,15 +28,15 @@ export type PendingPayout = {
 export interface ApprovalStore {
   getSessionUserId(sessionToken: string): Promise<string | null>;
   getDeviceKey(keyId: string): Promise<DeviceKey | null>;
-  getPayout(payoutId: string): Promise<PendingPayout | null>;
+  getPendingApproval(requestId: string): Promise<PendingApproval | null>;
   /** Atomically mark the nonce used. Returns false if it was already used. */
   consumeNonce(nonce: string): Promise<boolean>;
   /** Atomically move pending → approved. Returns false if it was not pending. */
-  markApproved(payoutId: string, audit: ApprovalAuditRecord): Promise<boolean>;
+  markApproved(requestId: string, audit: ApprovalAuditRecord): Promise<boolean>;
 }
 
 export type ApprovalAuditRecord = {
-  payoutId: string;
+  requestId: string;
   userId: string;
   keyId: string;
   deviceId: string;
@@ -48,7 +48,7 @@ export type ApprovalAuditRecord = {
 
 export type ApprovalRequest = {
   sessionToken: string;
-  payoutId: string;
+  requestId: string;
   keyId: string;
   /** base64 of the payload bytes the device signed. */
   payload: string;
@@ -62,7 +62,7 @@ export type ApprovalOutcome =
       reason:
         | 'UNAUTHENTICATED'
         | 'KEY_NOT_ALLOWED'
-        | 'PAYOUT_NOT_PENDING'
+        | 'REQUEST_NOT_PENDING'
         | 'PAYLOAD_MISMATCH'
         | 'EXPIRED'
         | 'NONCE_REUSED'
@@ -76,7 +76,7 @@ export type ApprovalOutcome =
  * after the signature verifies (so garbage requests cannot burn a valid nonce),
  * and the final state transition is a single atomic conditional update.
  */
-export async function approvePayout(store: ApprovalStore, req: ApprovalRequest, now = new Date()): Promise<ApprovalOutcome> {
+export async function approveRequest(store: ApprovalStore, req: ApprovalRequest, now = new Date()): Promise<ApprovalOutcome> {
   // 1. Session
   const userId = await store.getSessionUserId(req.sessionToken);
   if (!userId) return { ok: false, reason: 'UNAUTHENTICATED' };
@@ -85,9 +85,9 @@ export async function approvePayout(store: ApprovalStore, req: ApprovalRequest, 
   const key = await store.getDeviceKey(req.keyId);
   if (!key || key.userId !== userId || key.status !== 'active') return { ok: false, reason: 'KEY_NOT_ALLOWED' };
 
-  // 3. Payout exists, belongs to the user, and is pending
-  const payout = await store.getPayout(req.payoutId);
-  if (!payout || payout.userId !== userId || payout.status !== 'pending') return { ok: false, reason: 'PAYOUT_NOT_PENDING' };
+  // 3. The approval request exists, belongs to the user, and is pending
+  const pending = await store.getPendingApproval(req.requestId);
+  if (!pending || pending.userId !== userId || pending.status !== 'pending') return { ok: false, reason: 'REQUEST_NOT_PENDING' };
 
   // 4. Signed bytes are exactly the server-created bytes (never re-serialize client fields)
   let submitted: Buffer;
@@ -96,13 +96,13 @@ export async function approvePayout(store: ApprovalStore, req: ApprovalRequest, 
   } catch {
     return { ok: false, reason: 'MALFORMED' };
   }
-  const expected = Buffer.from(payout.approvalPayload);
+  const expected = Buffer.from(pending.approvalPayload);
   if (submitted.length !== expected.length || !timingSafeEqual(submitted, expected)) {
     return { ok: false, reason: 'PAYLOAD_MISMATCH' };
   }
 
   // 5a. Expiry
-  if (now >= payout.expiresAt) return { ok: false, reason: 'EXPIRED' };
+  if (now >= pending.expiresAt) return { ok: false, reason: 'EXPIRED' };
 
   // 6. Signature against the stored public key (strict DER, P-256 only)
   let valid: boolean;
@@ -115,11 +115,11 @@ export async function approvePayout(store: ApprovalStore, req: ApprovalRequest, 
   if (!valid) return { ok: false, reason: 'BAD_SIGNATURE' };
 
   // 5b. Single-use nonce (consumed only for a valid signature)
-  if (!(await store.consumeNonce(payout.nonce))) return { ok: false, reason: 'NONCE_REUSED' };
+  if (!(await store.consumeNonce(pending.nonce))) return { ok: false, reason: 'NONCE_REUSED' };
 
   // 7. Not already approved — atomic transition, with the audit record stored in the same transaction
   const audit: ApprovalAuditRecord = {
-    payoutId: payout.payoutId,
+    requestId: pending.requestId,
     userId,
     keyId: key.keyId,
     deviceId: key.deviceId,
@@ -128,6 +128,6 @@ export async function approvePayout(store: ApprovalStore, req: ApprovalRequest, 
     algorithm: 'ECDSA-P256-SHA256',
     verifiedAt: now,
   };
-  if (!(await store.markApproved(payout.payoutId, audit))) return { ok: false, reason: 'ALREADY_APPROVED' };
+  if (!(await store.markApproved(pending.requestId, audit))) return { ok: false, reason: 'ALREADY_APPROVED' };
   return { ok: true, audit };
 }

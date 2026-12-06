@@ -18,6 +18,15 @@
       "payload": "c2VjdXJlLXNpZ25pbmcvY29tcGF0LXZlY3RvcgpoZWxsTw==",
       "signature": "MEYCIQDVWqoK7rOu7L8s1PTqOn7gOWaihk6nLKKuLTJpgGxOZAIhAJr4DOm3zyy/ajYhZxBZ58fPyiTANbG5o3QuE2SNgbdi",
       "expect": "invalid"
+    },
+    {
+      "name": "compat-hello",
+      "platform": "android-software",
+      "device": "Android emulator (Pixel 9 Pro, API 37)",
+      "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEwXM4Uk82EpX2AR3kmU3n3T+NixRjxhtIZuyda0zqLAzVIchqHxyePzm2SeXkQQNQBm8GSJqwX8ZH0kc85R4ydg==",
+      "payload": "c2VjdXJlLXNpZ25pbmcvY29tcGF0LXZlY3RvcgpoZWxsbw==",
+      "signature": "MEUCIQCjhSyUVImxQ9XZ/JyDr/f71041tV4Iun/0KNf9m3ixrwIgZL5W23n8rmLhtiMbRUFdAWhu3Ytd+SslVo/HcS5x3CQ=",
+      "expect": "valid"
     }
   ]
 }
