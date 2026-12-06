@@ -27,9 +27,8 @@ Done once, before the first release:
 2. **Turn on** Settings → Code security → **Private vulnerability reporting**.
 3. **Protect `main`**: Settings → Rules → new branch ruleset for `main`. Require a pull request and the CI checks to pass, and block force pushes and deletion.
 4. **Create the `npm` environment**: Settings → Environments → New environment `npm`. Add yourself as a **required reviewer**, and under deployment branches and tags allow only tags matching `v*`.
-5. **First publish only** (the packages don't exist on npm yet, so trusted publishing can't be configured):
-   - On npmjs.com create a **granular access token**: packages and scopes, read and write, limited to the `@secure-signing` scope, expiring in 7 days.
-   - Save it as the secret `NPM_TOKEN` in the `npm` environment (not as a repository secret).
-6. **After the first publish**, for each package on npmjs.com: Settings → **Trusted publishing** → GitHub Actions, repository `olukayode-oluseyi/secure-signing`, workflow `release.yml`, environment `npm`. Then set publishing access to **require two-factor authentication and disallow tokens**, delete the `NPM_TOKEN` secret, and revoke the token on npm.
+5. **Trusted publishing** (done 2026-12-06, after v0.1.0 was published with a temporary token): each package on npmjs.com → Settings → Trusted Publisher → GitHub Actions, user `olukayode-oluseyi`, repository `secure-signing`, workflow `release.yml`, environment `npm`. Publishing access is set to **require two-factor authentication and disallow tokens**. There is no `NPM_TOKEN` secret.
 
-From then on, releases need no stored secret: npm trusts the workflow through OIDC.
+   If a release fails with an authentication error, check the connection on both packages. npm does not validate it when saved, and a new connection that is not used for a successful publish within 2 days expires; delete and re-add it, then re-run the job.
+
+Releases need no stored secret: npm trusts the workflow through OIDC.
