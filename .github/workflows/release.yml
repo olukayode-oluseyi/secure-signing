@@ -1,12 +1,13 @@
 name: Release
 
-# Publishes @secure-signing/server and @secure-signing/react-native to npm with
+# STAGES @secure-signing/server and @secure-signing/react-native on npm with
 # provenance. Runs only for a version tag (e.g. v0.1.0) whose version matches
 # both package.json files, and only after the `npm` environment is approved.
+# Nothing goes public until a maintainer approves each staged version on
+# npmjs.com with 2FA, so publishing needs both GitHub and npm accounts.
 #
-# Auth: npm trusted publishing (OIDC) only. No npm token is stored anywhere;
-# npm accepts a publish for these packages only from this workflow, in this
-# repository, in the `npm` environment. Do not add an NPM_TOKEN secret back.
+# Auth: npm trusted publishing (OIDC) only, with stage-only permission.
+# No npm token is stored anywhere. Do not add an NPM_TOKEN secret back.
 # See docs/RELEASING.md.
 
 on:
@@ -38,8 +39,10 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - name: npm with trusted publishing support
-        run: npm install -g npm@^11.5.1
+      - name: npm with staged publishing support
+        run: |
+          npm install -g npm@^11.15.0
+          npm --version
 
       - name: Tag matches package versions
         env:
@@ -69,8 +72,9 @@ jobs:
             exit 1
           fi
 
-      - name: Publish
+      - name: Stage on npm
         run: |
+          failed=0
           for p in packages/server packages/react-native; do
             name="$(node -p "require('./$p/package.json').name")"
             version="$(node -p "require('./$p/package.json').version")"
@@ -80,5 +84,15 @@ jobs:
             fi
             tag=latest
             case "$version" in *-*) tag=next ;; esac
-            (cd "$p" && npm publish --provenance --access public --tag "$tag")
+            if ! (cd "$p" && npm stage publish --provenance --access public --tag "$tag"); then
+              echo "::error::staging $name@$version failed. If it is already staged from an earlier run, approve it on npmjs.com (Staged Packages) instead of re-running."
+              failed=1
+              continue
+            fi
+            echo "- \`$name@$version\` staged (dist-tag \`$tag\`)" >> "$GITHUB_STEP_SUMMARY"
           done
+          {
+            echo ""
+            echo "**Next:** approve each staged version on npmjs.com → Staged Packages, with 2FA. Nothing is public until then."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$failed"
