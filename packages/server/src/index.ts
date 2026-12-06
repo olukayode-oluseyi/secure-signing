@@ -23,6 +23,6 @@ export type {
   KeyDescription,
   VerifyAttestationInput,
 } from './attestation.ts';
-export { approvePayout } from './approval.ts';
-export type { ApprovalAuditRecord, ApprovalOutcome, ApprovalRequest, ApprovalStore, DeviceKey, PendingPayout } from './approval.ts';
+export { approveRequest } from './approval.ts';
+export type { ApprovalAuditRecord, ApprovalOutcome, ApprovalRequest, ApprovalStore, DeviceKey, PendingApproval } from './approval.ts';
 export * from './payload.ts';

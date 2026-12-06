@@ -1,6 +1,6 @@
 # secure-signing
 
-Hardware-backed, biometric-gated **transaction signing** for Expo and React Native apps.
+Hardware-backed, biometric-gated **signing** of user approvals for Expo and React Native apps.
 
 | Package | Use |
 |---|---|
@@ -12,7 +12,7 @@ Hardware-backed, biometric-gated **transaction signing** for Expo and React Nati
 - You sign server-created bytes and get back a DER ECDSA signature. Your server verifies it with the companion `@secure-signing/server` package.
 - **Android key attestation**, so your server can verify that a key really is hardware-backed instead of trusting the client.
 
-Use it for payout approval, step-up authentication, high-risk account changes and device binding.
+Use it whenever a user must confirm an action on a trusted device: approving a sign-in from a new device, changing an email or password, deleting data, confirming an admin or production action, or binding an account to a device.
 
 > ⚠️ **Android status (0.1.0):** the Android code compiles and passes unit tests in CI, but has **not yet been run on a real device or emulator**. iOS is verified on an iPhone (see [device results](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/TESTING.md#device-results)). Test on your own Android devices before relying on it, and please [report](https://github.com/olukayode-oluseyi/secure-signing/issues) what you find.
 
@@ -45,7 +45,7 @@ npx expo install @secure-signing/react-native
 ```json
 {
   "expo": {
-    "plugins": [["@secure-signing/react-native", { "faceIDPermission": "Use Face ID to approve payouts." }]]
+    "plugins": [["@secure-signing/react-native", { "faceIDPermission": "Use Face ID to confirm sensitive actions." }]]
   }
 }
 ```
@@ -66,7 +66,7 @@ await Signer.isAvailable();      // false in Expo Go, on web, and on devices wit
 await Signer.getCapabilities();  // { platform, secureEnclaveAvailable, strongBoxAvailable, biometricAuthenticationAvailable, biometricAuthenticationEnrolled, deviceSecure }
 
 const info = await Signer.createKey({
-  keyId: 'payout-approval-v1',          // /^[A-Za-z0-9._-]{1,64}$/, required
+  keyId: 'approval-key-v1',          // /^[A-Za-z0-9._-]{1,64}$/, required
   authPolicy: 'biometry-current-set',   // default; or 'biometry-any'
   hardware: 'strongbox-preferred',      // default; or 'strongbox-required' | 'secure-hardware'
   attestationChallenge: serverNonce,    // Android: embeds the nonce in the attestation certificate
@@ -76,10 +76,10 @@ const info = await Signer.createKey({
 //         authPolicy, hardwareBacked: boolean | 'unknown', securityLevel, attestation }
 
 const { signature } = await Signer.sign({
-  keyId: 'payout-approval-v1',
+  keyId: 'approval-key-v1',
   payload: serverPayloadText,            // string (UTF-8) or Uint8Array; never an object
-  promptMessage: 'Send NGN 125,000 to acct_9f2c',
-  promptTitle: 'Approve payout',         // optional (Android)
+  promptMessage: 'Change your email to ada@example.com',
+  promptTitle: 'Confirm it is you',      // optional (Android)
   cancelLabel: 'Cancel',                 // optional
 });
 
@@ -121,12 +121,12 @@ Platform notes:
 4. The app sends `publicKey`, `keyId` and `attestation` to the server.
 5. The server checks the key is P-256 (`parsePublicKey`). On Android it runs `verifyAndroidKeyAttestation` against Google's roots. It then binds `keyId` to the user and device.
 
-## Payout approval flow
+## Approval flow
 
-1. The server creates the payout as **pending** and builds the payload with `buildPayoutApprovalPayload` (domain-separated, nonce, 5-minute expiry). It stores the exact bytes.
-2. The app receives the payload text and **parses it** (`@secure-signing/server/payload`) to show the amount and destination. Never display separate API fields.
+1. When a user starts a sensitive action, the server creates an approval request as **pending** and builds the payload with `buildApprovalPayload` (an `action` such as `change-email` and a one-line `summary` to show the user) (domain-separated, nonce, 5-minute expiry). It stores the exact bytes.
+2. The app receives the payload text and **parses it** (`@secure-signing/server/payload`) to show the summary. Never display separate API fields.
 3. The app calls `sign({ keyId, payload, promptMessage })`.
-4. The server runs `approvePayout`, which checks:
+4. The server runs `approveRequest`, which checks:
    - session
    - key ownership
    - pending status
@@ -136,7 +136,7 @@ Platform notes:
    - single-use nonce
    - atomic approval
 
-   It then stores the payload and signature for audit.
+   It then stores the payload and signature for audit, and the server carries out the action.
 
 A full runnable flow is in [`example/`](https://github.com/olukayode-oluseyi/secure-signing/tree/main/example).
 
@@ -144,7 +144,7 @@ A full runnable flow is in [`example/`](https://github.com/olukayode-oluseyi/sec
 
 It proves that someone passed a biometric check on the enrolled device and that its secure hardware signed **these bytes**.
 
-It does **not** prove the user saw the right amount. The UI is drawn by your app, and a rooted or jailbroken device can change what is shown. See the [threat model](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/THREAT_MODEL.md).
+It does **not** prove the user saw the right details. The UI is drawn by your app, and a rooted or jailbroken device can change what is shown. See the [threat model](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/THREAT_MODEL.md).
 
 ## Security
 

@@ -1,6 +1,6 @@
 /**
  * DEVELOPMENT-ONLY reference server for the example app. In-memory, no real auth.
- * Shows the enrollment and payout-approval protocol end to end.
+ * Shows the enrollment and approval protocol end to end.
  *
  *   node server/dev-server.ts            (Node 22.6+; listens on :8787)
  *   EXPO_PUBLIC_SERVER_URL=http://<your-LAN-IP>:8787 npx expo run:ios
@@ -8,9 +8,9 @@
 import { randomBytes } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 
-import { approvePayout, type ApprovalAuditRecord, type ApprovalStore, type DeviceKey, type PendingPayout } from '../../packages/server/src/approval.ts';
+import { approveRequest, type ApprovalAuditRecord, type ApprovalStore, type DeviceKey, type PendingApproval } from '../../packages/server/src/approval.ts';
 import { verifyAndroidKeyAttestation } from '../../packages/server/src/attestation.ts';
-import { buildPayoutApprovalPayload } from '../../packages/server/src/payload.ts';
+import { buildApprovalPayload } from '../../packages/server/src/payload.ts';
 import { parsePublicKey } from '../../packages/server/src/verify.ts';
 
 const DEMO_USER = 'demo-user';
@@ -19,16 +19,16 @@ const GOOGLE_ROOTS_PEM: string[] = []; // Fill from https://developer.android.co
 
 class MemoryStore implements ApprovalStore {
   keys = new Map<string, DeviceKey>();
-  payouts = new Map<string, PendingPayout>();
+  pending = new Map<string, PendingApproval>();
   nonces = new Set<string>();
   enrollChallenges = new Map<string, string>();
   audit: ApprovalAuditRecord[] = [];
   async getSessionUserId(t: string) { return t === DEMO_SESSION ? DEMO_USER : null; }
   async getDeviceKey(k: string) { return this.keys.get(k) ?? null; }
-  async getPayout(p: string) { return this.payouts.get(p) ?? null; }
+  async getPendingApproval(p: string) { return this.pending.get(p) ?? null; }
   async consumeNonce(n: string) { if (this.nonces.has(n)) return false; this.nonces.add(n); return true; }
   async markApproved(id: string, rec: ApprovalAuditRecord) {
-    const p = this.payouts.get(id);
+    const p = this.pending.get(id);
     if (!p || p.status !== 'pending') return false;
     p.status = 'approved';
     this.audit.push(rec);
@@ -84,28 +84,27 @@ createServer(async (req, res) => {
       return send(res, 200, { ok: true });
     }
 
-    if (req.method === 'POST' && url === '/payouts') {
-      const payoutId = `po_${randomBytes(6).toString('hex')}`;
+    if (req.method === 'POST' && url === '/approvals') {
+      const requestId = `req_${randomBytes(6).toString('hex')}`;
       const nonce = randomBytes(16).toString('base64url');
       const expiresAt = new Date(Date.now() + 5 * 60_000);
       expiresAt.setMilliseconds(0);
-      const text = buildPayoutApprovalPayload({
-        payoutId,
-        amountMinor: BigInt(String(b.amountMinor ?? '125000')),
-        currency: String(b.currency ?? 'NGN'),
-        destination: String(b.destination ?? 'acct_demo_01'),
+      const text = buildApprovalPayload({
+        requestId,
+        action: 'approve-login',
+        summary: 'Sign in on a new device',
         nonce,
         expiresAt: expiresAt.toISOString().replace('.000Z', 'Z'),
       });
-      store.payouts.set(payoutId, { payoutId, userId: DEMO_USER, status: 'pending', approvalPayload: Buffer.from(text, 'utf8'), nonce, expiresAt });
-      return send(res, 200, { payoutId, payload: text });
+      store.pending.set(requestId, { requestId, userId: DEMO_USER, status: 'pending', approvalPayload: Buffer.from(text, 'utf8'), nonce, expiresAt });
+      return send(res, 200, { requestId, payload: text });
     }
 
-    const m = /^\/payouts\/([\w-]+)\/approve$/.exec(url);
+    const m = /^\/approvals\/([\w-]+)\/approve$/.exec(url);
     if (req.method === 'POST' && m) {
-      const outcome = await approvePayout(store, {
+      const outcome = await approveRequest(store, {
         sessionToken: DEMO_SESSION,
-        payoutId: m[1]!,
+        requestId: m[1]!,
         keyId: String(b.keyId),
         payload: String(b.payload),
         signature: String(b.signature),

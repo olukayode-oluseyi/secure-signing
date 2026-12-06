@@ -23,27 +23,27 @@ The same verifier handles iOS and Android keys. Both produce identical SPKI and 
 
 Other languages: any standard ECDSA verifier works. Examples: Go `ecdsa.VerifyASN1`, Java `Signature("SHA256withECDSA")`, Python `cryptography` `ec.ECDSA(hashes.SHA256())`, and the `openssl dgst -sha256 -verify` CLI. Use the fixed vectors in `packages/server/test/fixtures/vectors.json` to check your implementation.
 
-## Approve a payout
+## Approve a request
 
-`approvePayout(store, request)` performs these checks, in order:
+`approveRequest(store, request)` performs these checks, in order:
 
 1. The session is valid.
 2. `keyId` belongs to that user and an **active** device.
-3. The payout belongs to the user and is `pending`.
+3. The approval request belongs to the user and is `pending`.
 4. The submitted payload bytes **equal** the stored server-created bytes (constant-time comparison).
 5. The approval has not expired.
 6. The signature verifies against the stored public key.
 7. The nonce is consumed atomically. It is single-use, and only a valid signature consumes it.
-8. The payout moves from pending to approved with an atomic conditional update, and the audit record (payload, signature, keyId, deviceId, time) is written in the same transaction.
+8. The request moves from pending to approved with an atomic conditional update, and the audit record (payload, signature, keyId, deviceId, time) is written in the same database write.
 
 Your `ApprovalStore` must implement `consumeNonce` and `markApproved` atomically, for example with `UPDATE ... WHERE status = 'pending'` or `INSERT` into a unique nonce table.
 
 ### Replay protection
 
 - Short expiry (≤ 5 minutes) and a random nonce of at least 128 bits, both inside the signed bytes.
-- Payout state machine: approval succeeds only from `pending`.
+- Request state machine: approval succeeds only from `pending`.
 - **Never** deduplicate on signature bytes. ECDSA is malleable: `(r, n−s)` is also valid. The approval tests cover this.
-- The domain-separation header (`secure-signing/payout-approval/v1`) stops signatures from one flow being accepted by another. Use a different header for each purpose.
+- The domain-separation header (`secure-signing/approval/v1`) stops signatures from this format being accepted by another protocol, and the signed `action` field stops an approval for one kind of action being used for another. Check `action` before carrying out the request.
 
 ## Android key attestation
 

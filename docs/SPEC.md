@@ -4,13 +4,13 @@ Status: **Draft for review** · Packages: `@secure-signing/react-native` + `@sec
 
 ## 1. Purpose
 
-A small, auditable Expo native module that lets an app **approve server-created transactions with a hardware-bound, biometric-gated signature**.
+A small, auditable Expo native module that lets a user **approve server-created requests with a hardware-bound, biometric-gated signature**.
 
 - The private key is generated inside the Secure Enclave (iOS) or Android Keystore (TEE or StrongBox) and never leaves it.
 - Every single signature requires a fresh biometric authentication. There is no validity window and no "remember me".
 - The server creates the bytes to be signed. The device signs exactly those bytes. The server verifies them against a public key it registered at enrollment.
 
-Payout approval is the reference use case. The same primitive covers step-up authentication, device binding, high-risk account changes and login confirmation.
+The reference use case is a generic approval request: the server describes an action, the user confirms it on their enrolled device. This covers step-up authentication, sign-in confirmation from a new device, account and security changes, destructive or admin actions, and device binding.
 
 ### Non-goals
 
@@ -27,7 +27,7 @@ Encryption, key agreement, passkeys/WebAuthn, JWT signing, HMAC, generic crypto 
 | iOS invalidation detection unspecified | Store a hash of `LAContext.evaluatedPolicyDomainState` at creation; mismatch ⇒ `KEY_INVALIDATED` before prompting | iOS reports invalidated keys inconsistently; this makes the error deterministic. |
 | Errors | Added `PASSCODE_NOT_SET`, `DEVICE_LOCKED`, `AUTHENTICATION_IN_PROGRESS`, `PAYLOAD_TOO_LARGE`, `ACTIVITY_UNAVAILABLE` | Distinct, actionable states. |
 | Fixed signature test vectors | Device-captured `(publicKey, payload, signature)` triples + negative vectors | ECDSA is randomized; no private keys need to be committed. |
-| Free-form payload | Reference payload format with **domain separation** (`secure-signing/payout-approval/v1`) shipped in the server package; app displays fields **parsed from the signed bytes** | Prevents cross-protocol signature reuse and "display differs from signed" bugs. |
+| Free-form payload | Reference payload format with **domain separation** (`secure-signing/approval/v1`) shipped in the server package; app displays fields **parsed from the signed bytes** | Prevents cross-protocol signature reuse and "display differs from signed" bugs. |
 | — | `@secure-signing/server`: strict verifier, payload format, Android attestation verifier, reference approval flow | Most real-world failures are on the verifier side. |
 
 ## 3. Cryptographic contract (stable, semver-major to change)
@@ -140,20 +140,19 @@ All failures reject with `SecureSignerError { code, message, platformCode? }`. `
 ## 8. Payload format (reference, server package)
 
 ```
-secure-signing/payout-approval/v1
-payout_id:po_123
-amount_minor:125000
-currency:NGN
-destination:acct_9f2…
+secure-signing/approval/v1
+request_id:req_123
+action:change-email
+summary:Change your email to ada@example.com
 nonce:7Kq…
 expires_at:2026-12-04T23:00:00Z
 ```
 
-UTF-8, `\n` line endings, fixed key order, no trailing newline, values may not contain `\n`/`\r`. The server stores the exact bytes; the app parses the same bytes for display.
+UTF-8, `\n` line endings, fixed key order, no trailing newline, `request_id` and `nonce` are printable ASCII; `action` is a lowercase token; `summary` is NFC text of at most 200 characters with no control, format (bidi, zero-width) or line-separator characters, so what the app shows is exactly what was signed. The server stores the exact bytes; the app parses the same bytes for display.
 
 ## 9. Server verification (reference flow)
 
-1. Session valid. 2. `keyId` belongs to the user and an active device record. 3. Payout is pending. 4. Submitted payload bytes equal the stored server-created bytes (constant-time compare). 5. Nonce unused and unexpired, consumed atomically. 6. Strict-DER signature verifies against the stored SPKI. 7. Payout not already approved (conditional update). Store payload + signature + keyId + verification time for audit.
+1. Session valid. 2. `keyId` belongs to the user and an active device record. 3. The approval request is pending. 4. Submitted payload bytes equal the stored server-created bytes (constant-time compare). 5. Nonce unused and unexpired, consumed atomically. 6. Strict-DER signature verifies against the stored SPKI. 7. Request not already approved (conditional update). Store payload + signature + keyId + verification time for audit.
 
 ## 10. Testing tiers
 
@@ -169,7 +168,7 @@ UTF-8, `\n` line endings, fixed key order, no trailing newline, values may not c
 
 Resolved (2026-12-05):
 
-- **Names:** `@secure-signing/react-native` and `@secure-signing/server` under the `@secure-signing` npm scope. Storage and protocol identifiers use `secure-signing` (payload header `secure-signing/payout-approval/v1`, Keystore alias / Keychain tag prefix `secure-signing.`).
+- **Names:** `@secure-signing/react-native` and `@secure-signing/server` under the `@secure-signing` npm scope. Storage and protocol identifiers use `secure-signing` (payload header `secure-signing/approval/v1`, Keystore alias / Keychain tag prefix `secure-signing.`).
 - **No passcode fallback, and no setting to enable one.** Any control that weakens the per-signature biometric guarantee is out of scope. The only policies are `biometry-current-set` (default) and `biometry-any`.
 - **Biometrics are always required to sign** (reconfirmed 2026-12-06). No option for keys that sign without biometrics; apps that need a silent device-identity key should use a different tool (e.g. App Attest).
 - **StrongBox is not required.** Default stays `strongbox-preferred`; servers that need StrongBox can require it through the attestation policy.

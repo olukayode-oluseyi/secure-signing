@@ -1,11 +1,11 @@
 import { StatusBar } from 'expo-status-bar';
 import * as Signer from '@secure-signing/react-native';
-import { parsePayoutApprovalPayload, type ParsedPayoutApproval } from '@secure-signing/server/payload';
+import { parseApprovalPayload, type ApprovalFields } from '@secure-signing/server/payload';
 import { useState } from 'react';
 import { Button, Platform, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 const SERVER = process.env.EXPO_PUBLIC_SERVER_URL ?? 'http://localhost:8787';
-const KEY_ID = 'payout-approval-v1';
+const KEY_ID = 'approval-key-v1';
 // Emulators/simulators have no secure hardware. NEVER enable this in production builds.
 const ALLOW_SOFTWARE_KEY = __DEV__;
 
@@ -29,7 +29,7 @@ function utf8ToBase64(text: string): string {
 
 export default function App() {
   const [log, setLog] = useState<string[]>([]);
-  const [pending, setPending] = useState<{ payoutId: string; payload: string; display: ParsedPayoutApproval } | null>(null);
+  const [pending, setPending] = useState<{ requestId: string; payload: string; display: ApprovalFields } | null>(null);
   const say = (line: string) => {
     console.log(`[example] ${line}`); // mirrored to the Metro terminal for device testing
     setLog((l) => [`${new Date().toLocaleTimeString()} ${line}`, ...l].slice(0, 50));
@@ -63,29 +63,27 @@ export default function App() {
     say('enrolled with server');
   });
 
-  const requestPayout = guard(async () => {
-    const { payoutId, payload } = await api('/payouts', { amountMinor: '12500000', currency: 'NGN', destination: 'acct_demo_01' });
+  const requestApproval = guard(async () => {
+    const { requestId, payload } = await api('/approvals', {}); // the server decides what is being approved
     // Display what will be signed by parsing the exact bytes, never separate API fields.
-    setPending({ payoutId, payload, display: parsePayoutApprovalPayload(payload) });
-    say(`payout ${payoutId} pending approval`);
+    setPending({ requestId, payload, display: parseApprovalPayload(payload) });
+    say(`request ${requestId} pending approval`);
   });
 
   const approve = guard(async () => {
     if (!pending) return;
-    const { display } = pending;
-    const amount = (Number(display.amountMinor) / 100).toLocaleString();
     const result = await Signer.sign({
       keyId: KEY_ID,
       payload: pending.payload,
-      promptTitle: 'Approve payout',
-      promptMessage: `Send ${display.currency} ${amount} to ${display.destination}`,
+      promptTitle: 'Confirm it\u2019s you',
+      promptMessage: pending.display.summary,
     });
-    await api(`/payouts/${pending.payoutId}/approve`, {
+    await api(`/approvals/${pending.requestId}/approve`, {
       keyId: result.keyId,
       payload: utf8ToBase64(pending.payload),
       signature: result.signature,
     });
-    say(`✓ payout ${pending.payoutId} approved`);
+    say(`✓ request ${pending.requestId} approved`);
     setPending(null);
   });
 
@@ -111,15 +109,15 @@ export default function App() {
       <View style={styles.buttons}>
         <Button title="Capabilities" onPress={capabilities} />
         <Button title="Enroll device" onPress={enroll} />
-        <Button title="Request payout" onPress={requestPayout} />
+        <Button title="Request approval" onPress={requestApproval} />
         <Button title="Delete key" onPress={remove} />
         <Button title="Export test vector" onPress={exportVector} />
       </View>
       {pending && (
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Approve payout</Text>
-          <Text>Amount: {pending.display.currency} {(Number(pending.display.amountMinor) / 100).toLocaleString()}</Text>
-          <Text>To: {pending.display.destination}</Text>
+          <Text style={styles.cardTitle}>Approval request</Text>
+          <Text>{pending.display.summary}</Text>
+          <Text>Action: {pending.display.action}</Text>
           <Text>Expires: {pending.display.expiresAt}</Text>
           <Button title="Approve with biometrics" onPress={approve} />
         </View>

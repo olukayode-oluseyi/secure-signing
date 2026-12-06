@@ -7,7 +7,7 @@
     "ios": { "bundleIdentifier": "dev.deepstacked.securesigning.example" },
     "android": { "package": "dev.deepstacked.securesigning.example" },
     "plugins": [
-      ["@secure-signing/react-native", { "faceIDPermission": "Use Face ID to approve payouts." }]
+      ["@secure-signing/react-native", { "faceIDPermission": "Use Face ID to confirm sensitive actions." }]
     ]
   }
 }
