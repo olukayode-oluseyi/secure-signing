@@ -14,6 +14,8 @@ Hardware-backed, biometric-gated **transaction signing** for Expo and React Nati
 
 Use it for payout approval, step-up authentication, high-risk account changes and device binding.
 
+> ⚠️ **Android status (0.1.0):** the Android code compiles and passes unit tests in CI, but has **not yet been run on a real device or emulator**. iOS is verified on an iPhone (see [device results](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/TESTING.md#device-results)). Test on your own Android devices before relying on it, and please [report](https://github.com/olukayode-oluseyi/secure-signing/issues) what you find.
+
 > ⚠️ **Does not run in Expo Go.** Use a [development build](https://docs.expo.dev/develop/development-builds/introduction/) (`npx expo run:ios` / `run:android`) or EAS Build.
 
 | | |
@@ -23,8 +25,8 @@ Use it for payout approval, step-up authentication, high-risk account changes an
 | Signature | `ecdsa-der-base64` (DER `SEQUENCE { r, s }`) |
 | Payload | exact bytes; strings are UTF-8, not normalized; ≤ 16 KiB |
 | iOS | 16.4+ (Expo SDK 58 minimum), Secure Enclave devices |
-| Android | API 24+; StrongBox on API 28+ devices that have it; strong-biometric key binding on API 30+ |
-| Expo | SDK 56+ (developed against SDK 58 / RN 0.88), New Architecture |
+| Android | API 24+; StrongBox on API 28+ devices that have it; strong-biometric key binding on API 30+. **Not yet verified on a device** (see the note above) |
+| Expo | SDK 58+ (React Native 0.88), New Architecture |
 
 - [Specification](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/SPEC.md)
 - [Threat model](https://github.com/olukayode-oluseyi/secure-signing/blob/main/docs/THREAT_MODEL.md)

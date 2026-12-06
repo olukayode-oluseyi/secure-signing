@@ -6,9 +6,11 @@ This project follows [Semantic Versioning](https://semver.org/). Before 1.0, a m
 
 ## [Unreleased]
 
-## [0.1.0] — not yet published
+## [0.1.0] — 2026-12-06
 
-First release candidate.
+First release.
+
+**Platform status:** iOS is verified on a real device (iPhone 13 mini: Secure Enclave key, Face ID approvals, cancel, concurrent-call handling, device test vector). Android compiles and passes unit tests in CI but has **not yet been run on a device or emulator**. Requires Expo SDK 58+.
 
 ### `@secure-signing/react-native`
 

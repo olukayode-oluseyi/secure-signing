@@ -1,6 +1,6 @@
 # secure-signing — Specification v2
 
-Status: **Draft for review** · Packages: `@secure-signing/react-native` + `@secure-signing/server` · Target: Expo SDK 56+ (developed against SDK 58 / React Native 0.88)
+Status: **Draft for review** · Packages: `@secure-signing/react-native` + `@secure-signing/server` · Target: Expo SDK 58+ (React Native 0.88)
 
 ## 1. Purpose
 
