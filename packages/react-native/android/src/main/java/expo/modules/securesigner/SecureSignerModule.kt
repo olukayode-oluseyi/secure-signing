@@ -146,7 +146,7 @@ class SecureSignerModule : Module() {
       if (!done.compareAndSet(false, true)) return@finish
       signInFlight.set(false)
       result.fold(
-        onSuccess = { promise.resolve(it) },
+        onSuccess = { promise.resolve(mapOf("signature" to it)) },
         onFailure = { e ->
           val se = e as? SignerException
             ?: SignerException(SignerErrorCode.UNKNOWN, "unexpected error", e.javaClass.simpleName)

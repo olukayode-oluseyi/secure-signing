@@ -1,0 +1,86 @@
+name: Release
+
+# Publishes @secure-signing/server and @secure-signing/react-native to npm with
+# provenance. Runs only for a version tag (e.g. v0.1.0) whose version matches
+# both package.json files, and only after the `npm` environment is approved.
+#
+# Auth: trusted publishing (OIDC, no stored secret) once it is configured on
+# npmjs.com for both packages. For the very first publish, before the packages
+# exist, set a short-lived granular token as the environment secret NPM_TOKEN;
+# delete it once trusted publishing is on. See docs/RELEASING.md.
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm provenance and trusted publishing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # needed to check the tag is on main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm with trusted publishing support
+        run: npm install -g npm@^11.5.1
+
+      - name: Tag matches package versions
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          for p in packages/server packages/react-native; do
+            v="v$(node -p "require('./$p/package.json').version")"
+            if [ "$v" != "$TAG" ]; then
+              echo "::error::$p is $v but the tag is $TAG"
+              exit 1
+            fi
+          done
+      - name: Tag is on main
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::tag is not on main"; exit 1; }
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Package README and LICENSE match the root
+        run: node scripts/sync-readme.mjs --check
+      - name: Fixtures contain no private keys
+        run: |
+          if grep -rl "PRIVATE KEY" packages/server/test/fixtures; then
+            echo "::error::private key material found in test fixtures"
+            exit 1
+          fi
+
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          for p in packages/server packages/react-native; do
+            name="$(node -p "require('./$p/package.json').name")"
+            version="$(node -p "require('./$p/package.json').version")"
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version is already published; skipping"
+              continue
+            fi
+            tag=latest
+            case "$version" in *-*) tag=next ;; esac
+            (cd "$p" && npm publish --provenance --access public --tag "$tag")
+          done

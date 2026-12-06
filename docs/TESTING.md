@@ -31,6 +31,33 @@ For each platform:
 
 Simulators: the iOS Simulator has no Secure Enclave (`SECURE_HARDWARE_UNAVAILABLE` unless `allowNonHardwareKey`). Face ID match and non-match can be triggered from Features → Face ID. Android emulator: enroll a fingerprint in Settings and use `adb -e emu finger touch 1`. Emulator keys are usually `software`.
 
+## Device results
+
+### iPhone 13 mini, iOS (Face ID), 2026-12-06, example app debug build
+
+| Check | Result |
+|---|---|
+| Enroll | ✅ `secure-enclave`, `hardwareBacked=true`, accepted by the server |
+| Approve with Face ID | ✅ one prompt per signature; server verified every approval |
+| Cancel prompt | ✅ `AUTHENTICATION_CANCELLED` (`LAError.-2`) |
+| Double-tap Approve | ✅ second call `AUTHENTICATION_IN_PROGRESS`; one prompt, one approval |
+| Background during prompt | ⚠️ not reproducible: Face ID matched before the app could be backgrounded |
+| Device vector | ✅ `ios-secure-enclave: compat-hello` in `device-vectors.json`, plus a tampered-payload negative |
+| Biometric enrollment change, lockout, reinstall | pending |
+
+Bugs found on device and fixed:
+
+1. Secure Enclave rejects `kSecAttrCanDerive: false` with `OSStatus -50` ("sepkey: drve requires '1' value when present"). Key attributes now live in `SecureSignerCore.keyGenerationAttributes`, tested against a real Secure Enclave on Apple-silicon Macs.
+2. Native `sign` resolved a bare string instead of `{ signature }` on iOS and Android. The JS layer rejected it (fail closed).
+
+### Android
+
+Not yet tested on a device or emulator.
+
+### Rebuilding the example after native changes
+
+The example installs the package with `install-links`, which copies it. npm does not recopy when the version is unchanged, so after editing native code run `rm -rf example/node_modules/@secure-signing/react-native && (cd example && npm install --install-links)` before rebuilding.
+
 ## CI (`.github/workflows/ci.yml`)
 
 | Job | Runs on | Trigger |

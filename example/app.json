@@ -4,8 +4,8 @@
     "slug": "secure-signing-example",
     "version": "0.1.0",
     "platforms": ["ios", "android"],
-    "ios": { "bundleIdentifier": "dev.example.securesigner" },
-    "android": { "package": "dev.example.securesigner" },
+    "ios": { "bundleIdentifier": "dev.deepstacked.securesigning.example" },
+    "android": { "package": "dev.deepstacked.securesigning.example" },
     "plugins": [
       ["@secure-signing/react-native", { "faceIDPermission": "Use Face ID to approve payouts." }]
     ]

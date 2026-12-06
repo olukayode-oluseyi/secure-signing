@@ -53,3 +53,7 @@ Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for anything a u
 - Explain any security impact in the description, even if you think there is none.
 
 By contributing, you agree that your work is licensed under the [MIT License](LICENSE).
+
+## Releases
+
+Maintainers: see [docs/RELEASING.md](docs/RELEASING.md).

@@ -30,7 +30,10 @@ function utf8ToBase64(text: string): string {
 export default function App() {
   const [log, setLog] = useState<string[]>([]);
   const [pending, setPending] = useState<{ payoutId: string; payload: string; display: ParsedPayoutApproval } | null>(null);
-  const say = (line: string) => setLog((l) => [`${new Date().toLocaleTimeString()} ${line}`, ...l].slice(0, 50));
+  const say = (line: string) => {
+    console.log(`[example] ${line}`); // mirrored to the Metro terminal for device testing
+    setLog((l) => [`${new Date().toLocaleTimeString()} ${line}`, ...l].slice(0, 50));
+  };
 
   const guard = (fn: () => Promise<void>) => async () => {
     try {
