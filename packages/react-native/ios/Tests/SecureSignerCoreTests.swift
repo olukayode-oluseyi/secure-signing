@@ -108,15 +108,9 @@ final class SecureSignerCoreTests: XCTestCase {
     XCTAssertNotNil(SecKeyCreateRandomKey(attrs as CFDictionary, &error), "\(String(describing: error?.takeRetainedValue()))")
   }
 
-  /// Regression: the Secure Enclave rejects kSecAttrCanDerive=false with errSecParam (-50).
-  /// Runs on Macs with a Secure Enclave (Apple silicon / T2); skipped elsewhere, e.g. CI VMs.
-  func testSecureEnclaveAcceptsGenerationAttributes() throws {
-    try XCTSkipUnless(SecureEnclave.isAvailable, "no Secure Enclave on this machine")
+  private func generateSecureEnclaveKey(_ flags: SecAccessControlCreateFlags, tag: String) throws {
     let attrs = SecureSignerCore.keyGenerationAttributes(
-      tag: Data("test.secure-enclave".utf8),
-      access: try accessControl([.privateKeyUsage, .biometryCurrentSet]),
-      secureEnclave: true,
-      permanent: false)
+      tag: Data(tag.utf8), access: try accessControl(flags), secureEnclave: true, permanent: false)
     let priv = try XCTUnwrap(attrs[kSecPrivateKeyAttrs as String] as? [String: Any])
     XCTAssertNil(priv[kSecAttrCanDerive as String])
     var error: Unmanaged<CFError>?
@@ -126,5 +120,24 @@ final class SecureSignerCoreTests: XCTestCase {
     let publicKey = try XCTUnwrap(SecKeyCopyPublicKey(key))
     let raw = try XCTUnwrap(SecKeyCopyExternalRepresentation(publicKey, nil) as Data?)
     XCTAssertEqual(try SecureSignerCore.spki(fromX963: raw).count, 91)
+  }
+
+  /// Regression: the Secure Enclave rejects kSecAttrCanDerive=false with errSecParam (-50).
+  /// The parameter check happens regardless of the biometric flag, so this runs on any Mac
+  /// with a Secure Enclave, including CI runners without enrolled biometrics.
+  func testSecureEnclaveAcceptsGenerationAttributes() throws {
+    try XCTSkipUnless(SecureEnclave.isAvailable, "no Secure Enclave on this machine")
+    try generateSecureEnclaveKey([.privateKeyUsage], tag: "test.secure-enclave")
+  }
+
+  /// Same, with the production biometric policy. Needs enrolled biometrics (Touch ID);
+  /// without them generation fails with errSecAuthFailed, so it is skipped.
+  func testSecureEnclaveAcceptsGenerationAttributesWithBiometryCurrentSet() throws {
+    try XCTSkipUnless(SecureEnclave.isAvailable, "no Secure Enclave on this machine")
+    var laError: NSError?
+    try XCTSkipUnless(
+      LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &laError),
+      "no enrolled biometrics on this machine")
+    try generateSecureEnclaveKey([.privateKeyUsage, .biometryCurrentSet], tag: "test.secure-enclave.bio")
   }
 }
